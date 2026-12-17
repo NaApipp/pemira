@@ -119,6 +119,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !csrf_cocok()) {
             <li <?php if ($currentPage === 'perolehan') { echo 'class="active"'; } ?>>
               <a href="?page=perolehan"><i class="fa fa-bar-chart"></i> <span>Perolehan suara</span></a>
             </li>
+            <li <?php if ($currentPage === 'admin') { echo 'class="active"'; } ?>>
+              <a href="?page=admin"><i class="fa fa-shield"></i> <span>Admin</span></a>
+            </li>
           </ul>
         </section>
       </aside>
@@ -157,6 +160,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !csrf_cocok()) {
                       break;
                     case 'perolehan':
                       include('./perolehan.php');
+                      break;
+                    case 'admin':
+                      include('./kelola/index.php');
                       break;
                     case 'edit_profil':
                       include('./edit.php');

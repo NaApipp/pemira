@@ -47,6 +47,17 @@
       return;
     }
 
+    /* Isi dialog hapus admin dengan akun yang dipilih */
+    const hapusAdm = e.target.closest('[data-hapus-admin-id]');
+    if (hapusAdm) {
+      const m = document.getElementById('modalHapusAdmin');
+      m.querySelector('[data-hapus-admin-isi="nama"]').textContent = hapusAdm.dataset.hapusAdminNama;
+      m.querySelector('[data-hapus-admin-isi="user"]').textContent = hapusAdm.dataset.hapusAdminUser;
+      m.querySelector('[data-hapus-admin-input]').value = hapusAdm.dataset.hapusAdminId;
+      m.querySelector('input[name="password_admin"]').value = '';
+      return;
+    }
+
     /* Konfirmasi sebelum hapus / keluar */
     const yakin = e.target.closest('a[data-yakin]');
     if (yakin) {
