@@ -82,19 +82,21 @@
       bicara('Cocokkan NIM dengan KTM-mu.');
     });
     const lahir = document.getElementById('lahir-input');
-    lahir.addEventListener('input', (ev) => {
-      lahir.removeAttribute('aria-invalid');
-      const diAkhir = lahir.selectionStart === lahir.value.length;
-      // Garis dipasang otomatis, kecuali orang mengetik pemisah sendiri (5/6/2004) atau sedang menghapus
-      const angka = lahir.value.replace(/\D/g, '').slice(0, 8);
-      const rapi = /^\d*$|^\d{2}-\d*$|^\d{2}-\d{2}-\d*$/.test(lahir.value);
-      if (rapi && diAkhir && !(ev.inputType || '').startsWith('delete')) {
-        lahir.value = [angka.slice(0, 2), angka.slice(2, 4), angka.slice(4)].filter(Boolean).join('-');
-      }
-      angguk();
-      bicara(angka.length < 2 ? 'Mulai dari tanggalnya.' : angka.length < 4 ? 'Sekarang bulannya.'
-        : angka.length < 8 ? 'Terakhir, tahun lahirmu.' : 'Lengkap. Ayo masuk!');
-    });
+    if (lahir) {
+      lahir.addEventListener('input', (ev) => {
+        lahir.removeAttribute('aria-invalid');
+        const diAkhir = lahir.selectionStart === lahir.value.length;
+        // Garis dipasang otomatis, kecuali orang mengetik pemisah sendiri (5/6/2004) atau sedang menghapus
+        const angka = lahir.value.replace(/\D/g, '').slice(0, 8);
+        const rapi = /^\d*$|^\d{2}-\d*$|^\d{2}-\d{2}-\d*$/.test(lahir.value);
+        if (rapi && diAkhir && !(ev.inputType || '').startsWith('delete')) {
+          lahir.value = [angka.slice(0, 2), angka.slice(2, 4), angka.slice(4)].filter(Boolean).join('-');
+        }
+        angguk();
+        bicara(angka.length < 2 ? 'Mulai dari tanggalnya.' : angka.length < 4 ? 'Sekarang bulannya.'
+          : angka.length < 8 ? 'Terakhir, tahun lahirmu.' : 'Lengkap. Ayo masuk!');
+      });
+    }
     if (matchMedia('(pointer: fine)').matches) nim.focus();
   }
 

@@ -3,3 +3,21 @@ Options -Indexes
 <FilesMatch "(^\.|\.(sql|md|log|bak)$)">
    Require all denied
 </FilesMatch>
+
+<IfModule mod_rewrite.c>
+   RewriteEngine On
+
+   # Routing area organisasi: /bem, /himasif, /himatek, /himadf
+   # Ditempatkan sebelum pengecekan -f/-d agar tetap jalan meski folder kosong sempat ada
+   RewriteRule ^(bem|himasif|himatek|himadf)/?$ index.php?org=$1 [L,QSA]
+   RewriteRule ^(bem|himasif|himatek|himadf)/vote/?$ vote.php?org=$1 [L,QSA]
+   RewriteRule ^(bem|himasif|himatek|himadf)/submit/?$ submit.php?org=$1 [L,QSA]
+   RewriteRule ^(bem|himasif|himatek|himadf)/detail/?$ detail.php?org=$1 [L,QSA]
+   RewriteRule ^(bem|himasif|himatek|himadf)/logout/?$ logout.php?org=$1 [L,QSA]
+   RewriteRule ^(bem|himasif|himatek|himadf)/thanks/?$ index.php?org=$1&page=thanks [L,QSA]
+
+   # Jangan rewrite file atau folder yang memang ada (/admin, /assets, dll.)
+   RewriteCond %{REQUEST_FILENAME} -f [OR]
+   RewriteCond %{REQUEST_FILENAME} -d
+   RewriteRule ^ - [L]
+</IfModule>

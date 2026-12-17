@@ -379,6 +379,73 @@ dialog[open] { animation: muncul 200ms var(--halus); }
 
 @media (max-width: 22rem) { .merek strong { font-size: 0.9375rem; } }
 
+.masuk--tunggal {
+  grid-template-columns: 1fr;
+  max-width: 26rem;
+}
+
+/* Lencana organisasi & portal pemilihan */
+.org-lencana {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: var(--almamater);
+  color: #1B1D3A;
+  font-weight: 800;
+  font-size: 0.875rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  margin-bottom: 0.75rem;
+}
+.portal-bagian { padding-block: 3rem 4.5rem; }
+.portal-judul { margin-bottom: 0.5rem; }
+.portal-sub { color: var(--redup); margin-bottom: 2rem; }
+.portal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16.5rem), 1fr));
+  gap: 1.25rem;
+}
+.portal-kartu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 1.5rem;
+  background: var(--kertas);
+  border: 2px solid var(--garis);
+  border-radius: 14px;
+  transition: transform 160ms var(--halus), border-color 160ms var(--halus);
+}
+.portal-kartu:hover {
+  transform: translateY(-2px);
+  border-color: var(--laut);
+}
+.portal-kartu__tag {
+  display: inline-block;
+  width: fit-content;
+  padding: 0.2rem 0.65rem;
+  border-radius: 6px;
+  background: var(--dasar);
+  color: var(--laut);
+  font-weight: 800;
+  font-size: 0.8125rem;
+  letter-spacing: 0.03em;
+}
+.portal-kartu h3 { font-size: 1.5rem; }
+.portal-kartu p { color: var(--redup); font-size: 0.95rem; }
+.portal-kartu__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--malam);
+}
+.portal-kartu .btn { margin-top: auto; width: 100%; }
+.selesai__aksi { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
 }

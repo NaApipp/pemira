@@ -4,14 +4,34 @@ require('./include/sesi.php');
 require('./include/tampilan.php');
 mulai_sesi();
 
-if (isset($_SESSION['siswa'])) {
-   header('Location: ./vote.php');
+$periode = periode_aktif();
+$base    = app_base_path();
+$org     = strtolower(trim((string)($_GET['org'] ?? '')));
+
+// Jika tidak ada segmen organisasi di URL, tampilkan portal utama dengan 4 link organisasi
+if ($org === '') {
+   tampil_kepala('Pemira Polifurneka, pemilihan raya mahasiswa');
+   echo '<body>';
+   tampil_header($base . '/', 'Periode ' . $periode, '<a href="' . e($base) . '/admin/" class="btn btn--garis btn--kecil">Masuk panitia</a>');
+   include('./portal.php');
+   tampil_kaki();
    exit;
 }
 
-$thn     = date('Y');
-$dpn     = date('Y') + 1;
-$periode = $thn . '/' . $dpn;
+if (!org_valid($org)) {
+   http_response_code(404);
+   header('Location: ' . $base . '/');
+   exit;
+}
+
+$orgInfo = org_info($org);
+$page    = $_GET['page'] ?? 'form';
+
+// Membuka halaman link organisasi (/bem, /himasif, /himadf, /himatek) selalu dimulai dari input NIM
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && $page !== 'thanks') {
+   unset($_SESSION['pemilih'][$org]);
+}
+
 $alert   = null;
 $lastNis = '';
 
@@ -22,79 +42,86 @@ if (isset($_GET['ulang'])) {
    ];
 }
 
-if (isset($_POST['submit'])) {
-   require('include/connection.php');
-   require_once('include/masuk.php');
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['nis'])) {
+   require('./include/connection.php');
+   require_once('./include/masuk.php');
 
    $nis     = trim((string)($_POST['nis'] ?? ''));
-   $lahir   = trim((string)($_POST['lahir'] ?? ''));
-   $tgl     = baca_tanggal($lahir);
    $lastNis = mb_substr($nis, 0, 25);
 
-   if ($nis === '' || $lahir === '') {
+   if ($nis === '') {
       $alert = [
-         'title'   => 'Isi NIM dan tanggal lahir',
-         'message' => 'Dua-duanya dipakai untuk memastikan ini benar kamu.'
-      ];
-   } elseif ($tgl === null) {
-      $alert = [
-         'title'   => 'Tanggal lahir belum pas',
-         'message' => 'Tulis hari, bulan, tahun. Contoh: 31-12-2003.'
+         'title'   => 'Isi NIM terlebih dahulu',
+         'message' => 'Masukkan NIM sesuai KTM untuk masuk ke bilik suara ' . $orgInfo['nama'] . '.'
       ];
    } else {
-      $sql = $con->prepare(
-         "SELECT u.id_user, u.tgl_lahir, p.nis IS NOT NULL
-          FROM t_user u
-          LEFT JOIN t_pemilih p ON p.nis = u.id_user AND p.periode = ?
-          WHERE u.id_user = ? AND u.pemilih = 'Y'"
-      );
-      $sql->bind_param('ss', $periode, $nis);
-      $sql->execute();
-      $sql->bind_result($id, $tglBenar, $sudah);
-      $ada = $sql->fetch();
-      $sql->close();
-
-      // Tanggal lahir mudah ditebak, jadi satu NIM hanya boleh salah beberapa kali sehari.
-      // Batas per IP lebih longgar karena satu WiFi kampus bisa terbaca satu IP.
-      $kunci  = kunci_pemilih($ada ? $id : mb_strtolower($nis));
       $aturan = [
-         $kunci                                          => [BATAS_SALAH, 86400],
-         'pemilih-ip|' . ($_SERVER['REMOTE_ADDR'] ?? '') => [60, 600],
+         'pemilih-ip|' . ($_SERVER['REMOTE_ADDR'] ?? '') => [30, 600],
       ];
-      // Percobaan untuk NIM yang sama diantrekan, supaya batasnya tidak bisa dilewati dengan kiriman serentak
-      $antre = $con->prepare("SELECT GET_LOCK(?, 5)");
-      $nama  = substr(hash('sha256', $kunci), 0, 60);
-      $antre->bind_param('s', $nama);
-      $antre->execute();
-      $antre->bind_result($giliran);
-      $antre->fetch();
-      $antre->close();
 
-      if (!$giliran || terlalu_sering($con, $aturan)) {
+      if (terlalu_sering($con, $aturan)) {
          $alert = [
             'title'   => 'Terlalu banyak percobaan',
-            'message' => 'Demi keamanan, NIM ini dikunci sementara. Datangi meja panitia DPM dengan KTM untuk membukanya.'
-         ];
-      } elseif (!$ada || $tglBenar === null || !hash_equals($tglBenar, $tgl)) {
-         // Pesan sengaja sama, supaya orang lain tidak bisa mengecek NIM mana yang terdaftar
-         catat_gagal($con, $aturan);
-         $alert = [
-            'title'   => 'NIM atau tanggal lahir tidak cocok',
-            'message' => 'Cek lagi, karena NIM dikunci setelah ' . BATAS_SALAH . ' kali salah. Kalau sudah benar tapi tetap ditolak, datangi meja panitia DPM.'
-         ];
-      } elseif ($sudah) {
-         $alert = [
-            'title'   => 'Kamu sudah memilih',
-            'message' => 'Suaramu sudah masuk untuk periode ' . $periode . '. Merasa belum memilih? Segera lapor ke panitia.'
+            'message' => 'Tunggu beberapa menit lalu coba lagi, atau hubungi meja panitia DPM.'
          ];
       } else {
-         lupakan_gagal($con, $kunci);
-         session_regenerate_id(true);
-         $_SESSION['siswa']      = $id;
-         $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+         $sql = $con->prepare(
+            "SELECT u.id_user, u.fullname, u.fakultas, u.pemilih,
+                    p.pilihan_bem IS NOT NULL, p.pilihan_hima IS NOT NULL, p.hima_org
+             FROM t_user u
+             LEFT JOIN t_pemilih p ON p.nis = u.id_user AND p.periode = ?
+             WHERE u.id_user = ?
+             LIMIT 1"
+         );
+         $sql->bind_param('ss', $periode, $nis);
+         $sql->execute();
+         $sql->bind_result($id, $fullname, $fakultas, $statusPemilih, $sudahBem, $sudahHima, $himaTercatat);
+         $ada = $sql->fetch();
+         $sql->close();
 
-         header('Location: ./vote.php');
-         exit;
+         if (!$ada || $statusPemilih !== 'Y') {
+            catat_gagal($con, $aturan);
+            $alert = [
+               'title'   => 'NIM tidak terdaftar',
+               'message' => 'NIM ini tidak terdaftar sebagai pemilih aktif pada periode ' . $periode . '. Datangi meja panitia DPM jika ada kendala.'
+            ];
+         } elseif (!user_boleh_org($fakultas, $org)) {
+            catat_gagal($con, $aturan);
+            $himaMilik = petakan_fakultas_ke_hima($fakultas);
+            $catatan   = $himaMilik ? ' NIM ini terdaftar untuk memilih di BEM dan ' . org_info($himaMilik)['nama'] . '.' : '';
+            $alert = [
+               'title'   => 'Kamu tidak terdaftar sebagai pemilih di area ini',
+               'message' => 'Area ini khusus untuk ' . $orgInfo['nama'] . '.' . $catatan
+            ];
+         } else {
+            $sudahAreaIni = ($org === 'bem') ? ((int)$sudahBem > 0) : ((int)$sudahHima > 0);
+            if ($sudahAreaIni) {
+               $pesanTambahan = '';
+               if ($org === 'bem' && (int)$sudahHima === 0) {
+                  $himaMilik = petakan_fakultas_ke_hima($fakultas);
+                  if ($himaMilik !== null) {
+                     $pesanTambahan = ' Kamu masih memiliki hak pilih di ' . org_info($himaMilik)['nama'] . '.';
+                  }
+               } elseif ($org !== 'bem' && (int)$sudahBem === 0) {
+                  $pesanTambahan = ' Kamu masih memiliki hak pilih di BEM.';
+               }
+               $alert = [
+                  'title'   => 'Kamu sudah memilih di area ini',
+                  'message' => 'Suaramu untuk ' . $orgInfo['nama'] . ' pada periode ' . $periode . ' sudah masuk.' . $pesanTambahan . ' Merasa belum memilih? Segera lapor ke panitia.'
+               ];
+            } else {
+               session_regenerate_id(true);
+               $_SESSION['pemilih'][$org] = [
+                  'nim'      => $id,
+                  'nama'     => $fullname,
+                  'fakultas' => $fakultas,
+                  'csrf'     => bin2hex(random_bytes(32)),
+               ];
+
+               header('Location: ' . org_url($org, 'vote'));
+               exit;
+            }
+         }
       }
    }
 }
@@ -108,12 +135,12 @@ $stats = [
 
 try {
    if (!isset($con)) {
-      @include('include/connection.php');
+      @include('./include/connection.php');
    }
    if (isset($con) && $con instanceof mysqli && !$con->connect_error) {
-      $stmtK = $con->prepare("SELECT COUNT(*) FROM t_kandidat WHERE periode = ?");
+      $stmtK = $con->prepare("SELECT COUNT(*) FROM t_kandidat WHERE periode = ? AND kandidat_for = ?");
       if ($stmtK) {
-         $stmtK->bind_param('s', $periode);
+         $stmtK->bind_param('ss', $periode, $org);
          $stmtK->execute();
          $stmtK->bind_result($cntK);
          $stmtK->fetch();
@@ -121,17 +148,29 @@ try {
          $stmtK->close();
       }
 
-      require_once('include/masuk.php');
-      $stats['pemilih'] = jumlah_pemilih($con, $periode);
+      require_once('./include/masuk.php');
+      $stats['pemilih'] = jumlah_pemilih($con, $periode, $org);
 
-      $stmtP = $con->prepare("SELECT COUNT(*) FROM t_pemilih WHERE periode = ?");
-      if ($stmtP) {
-         $stmtP->bind_param('s', $periode);
-         $stmtP->execute();
-         $stmtP->bind_result($cntP);
-         $stmtP->fetch();
-         $stats['suara_masuk'] = (int)$cntP;
-         $stmtP->close();
+      if ($org === 'bem') {
+         $stmtP = $con->prepare("SELECT COUNT(*) FROM t_pemilih WHERE periode = ? AND pilihan_bem IS NOT NULL");
+         if ($stmtP) {
+            $stmtP->bind_param('s', $periode);
+            $stmtP->execute();
+            $stmtP->bind_result($cntP);
+            $stmtP->fetch();
+            $stats['suara_masuk'] = (int)$cntP;
+            $stmtP->close();
+         }
+      } else {
+         $stmtP = $con->prepare("SELECT COUNT(*) FROM t_pemilih WHERE periode = ? AND pilihan_hima IS NOT NULL AND hima_org = ?");
+         if ($stmtP) {
+            $stmtP->bind_param('ss', $periode, $org);
+            $stmtP->execute();
+            $stmtP->bind_result($cntP);
+            $stmtP->fetch();
+            $stats['suara_masuk'] = (int)$cntP;
+            $stmtP->close();
+         }
       }
 
       if ($stats['pemilih'] > 0) {
@@ -142,14 +181,16 @@ try {
    // Graceful fallback to 0 stats if DB is unavailable
 }
 
-$page = $_GET['page'] ?? 'form';
-
 $adaBukti = $page === 'thanks';
-tampil_kepala($adaBukti ? 'Suara tercatat, Pemira Polifurneka' : 'Pemira Polifurneka, pemilihan raya mahasiswa');
+tampil_kepala($adaBukti
+   ? 'Suara ' . $orgInfo['nama'] . ' tercatat, Pemira Polifurneka'
+   : 'Pemira ' . $orgInfo['nama'] . ', Polifurneka');
 ?>
 <body>
    <?php
-   tampil_header('./', 'Periode ' . $periode, '<a href="./admin/" class="btn btn--garis btn--kecil">Masuk panitia</a>');
+   $aksiHeader = '<a href="' . e($base) . '/admin/" class="btn btn--garis btn--kecil">Panitia</a>';
+   tampil_header(
+      org_url($org), $orgInfo['nama'] . ' — Periode ' . $periode, $aksiHeader);
    if ($adaBukti) {
       include('./thanks.php');
    } else {

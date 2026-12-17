@@ -1,6 +1,7 @@
 <?php
 defined('BASEPATH') or die("No access direct allowed");
 
+require_once __DIR__ . '/organisasi.php';
 date_default_timezone_set('Asia/Jakarta');
 
 /** Escape pendek untuk output HTML. */
@@ -8,10 +9,16 @@ function e($v) {
    return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
 }
 
+/** URL file aset tanpa cache-busting (untuk gambar statis). */
+function aset_url(string $path): string {
+   return app_base_path() . '/assets/' . ltrim($path, '/');
+}
+
 /** Versi file supaya browser mengambil CSS/JS terbaru setelah diubah. */
 function aset($path) {
+   $path = ltrim($path, '/');
    $file = dirname(__DIR__) . '/assets/' . $path;
-   return 'assets/' . $path . '?v=' . (is_file($file) ? filemtime($file) : 1);
+   return app_base_path() . '/assets/' . $path . '?v=' . (is_file($file) ? filemtime($file) : 1);
 }
 
 /** Misi dipisah per baris; satu baris saja tetap jadi paragraf. */
@@ -30,7 +37,7 @@ function tampil_kepala($judul) { ?>
    <meta charset="utf-8">
    <meta name="viewport" content="width=device-width, initial-scale=1">
    <title><?php echo e($judul); ?></title>
-   <link rel="icon" type="image/webp" href="./assets/img/maskot/avatar.webp">
+   <link rel="icon" type="image/webp" href="<?php echo e(aset_url('img/maskot/avatar.webp')); ?>">
    <link rel="preconnect" href="https://fonts.googleapis.com">
    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
    <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@800;900&family=Sofia+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -42,7 +49,7 @@ function tampil_kepala($judul) { ?>
             : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
       })();
    </script>
-   <link rel="stylesheet" href="./<?php echo aset('css/pemira.css'); ?>">
+   <link rel="stylesheet" href="<?php echo e(aset('css/pemira.css')); ?>">
 </head>
 <?php }
 
@@ -51,7 +58,7 @@ function tampil_header($href, $sub, $aksi = '') { ?>
    <header class="kop">
       <div class="lebar kop__isi">
          <a href="<?php echo e($href); ?>" class="merek">
-            <img src="./assets/img/logopemira.png" alt="" width="44" height="44">
+            <img src="<?php echo e(aset_url('img/logopemira.png')); ?>" alt="" width="44" height="44">
             <span><strong>Pemira Polifurneka</strong><small><?php echo e($sub); ?></small></span>
          </a>
          <div class="kop__aksi">
@@ -71,31 +78,31 @@ function tampil_header($href, $sub, $aksi = '') { ?>
  */
 function tampil_maskot($bertinta = false, $tips = []) { ?>
    <button type="button" class="maskot<?php echo $bertinta ? ' is-bertinta' : ''; ?>" data-maskot data-tips="<?php echo e(json_encode($tips, JSON_UNESCAPED_UNICODE)); ?>" aria-label="Maskot Pemira. Tekan untuk tips.">
-      <img class="maskot__tangan maskot__tangan--bersih" src="./assets/img/maskot/tangan-bersih.webp" alt="">
-      <img class="maskot__tangan maskot__tangan--tinta" src="./assets/img/maskot/tangan-tinta.webp" alt="">
-      <img class="maskot__badan" src="./assets/img/maskot/badan.webp" alt="">
-      <img class="maskot__kepala" src="./assets/img/maskot/kepala.webp" alt="">
+      <img class="maskot__tangan maskot__tangan--bersih" src="<?php echo e(aset_url('img/maskot/tangan-bersih.webp')); ?>" alt="">
+      <img class="maskot__tangan maskot__tangan--tinta" src="<?php echo e(aset_url('img/maskot/tangan-tinta.webp')); ?>" alt="">
+      <img class="maskot__badan" src="<?php echo e(aset_url('img/maskot/badan.webp')); ?>" alt="">
+      <img class="maskot__kepala" src="<?php echo e(aset_url('img/maskot/kepala.webp')); ?>" alt="">
    </button>
 <?php }
 
 /** Dialog konfirmasi: tahan tombol sampai kelingking bertinta, baru suara terkirim. */
-function tampil_dialog_pilih($periode, $csrf) { ?>
+function tampil_dialog_pilih($periode, $csrf, array $orgInfo) { ?>
    <dialog id="voteConfirmDialog" class="dialog-pilih" closedby="any" aria-labelledby="confirm-title">
       <div class="celup" aria-hidden="true">
-         <img src="./assets/img/maskot/celup-bersih.webp" alt="">
-         <img class="celup__tinta" src="./assets/img/maskot/celup-tinta.webp" alt="">
+         <img src="<?php echo e(aset_url('img/maskot/celup-bersih.webp')); ?>" alt="">
+         <img class="celup__tinta" src="<?php echo e(aset_url('img/maskot/celup-tinta.webp')); ?>" alt="">
       </div>
       <div class="dialog__isi">
          <h2 id="confirm-title">Kirim suara untuk pasangan ini?</h2>
          <div class="pilihan">
-            <img src="./assets/img/default.png" alt="" data-confirm-foto>
+            <img src="<?php echo e(aset_url('img/default.png')); ?>" alt="" data-confirm-foto>
             <div>
                <strong data-confirm-nama></strong>
-               <span><span data-confirm-nomor></span>, periode <?php echo e($periode); ?></span>
+               <span><span data-confirm-nomor></span>, <?php echo e($orgInfo['nama']); ?> periode <?php echo e($periode); ?></span>
             </div>
          </div>
          <p>Setelah terkirim, kamu tidak bisa mengubahnya sendiri.</p>
-         <form action="./submit.php" method="post" data-tahan-form>
+         <form action="<?php echo e(org_url($orgInfo['kode'], 'submit')); ?>" method="post" data-tahan-form>
             <input type="hidden" name="id_kandidat" value="" data-confirm-id>
             <input type="hidden" name="csrf_token" value="<?php echo e($csrf); ?>">
             <button type="submit" name="submit_vote" value="1" class="btn btn--tinta btn--besar" data-tahan aria-describedby="tahan-info">
@@ -113,13 +120,13 @@ function tampil_kaki() { ?>
       <div class="lebar kaki__isi">
          <span>Komisi Pemilihan Raya dan DPM Polifurneka, Kendal. <?php echo date('Y'); ?></span>
          <span class="kaki__logo">
-            <img src="./assets/img/logopemira.png" alt="Komisi Pemilihan Raya" loading="lazy">
-            <img src="./assets/img/DPM.png" alt="DPM Polifurneka" loading="lazy">
-            <img src="./assets/img/poltek2.png" alt="Politeknik Industri Furnitur dan Pengolahan Kayu" loading="lazy">
+            <img src="<?php echo e(aset_url('img/logopemira.png')); ?>" alt="Komisi Pemilihan Raya" loading="lazy">
+            <img src="<?php echo e(aset_url('img/DPM.png')); ?>" alt="DPM Polifurneka" loading="lazy">
+            <img src="<?php echo e(aset_url('img/poltek2.png')); ?>" alt="Politeknik Industri Furnitur dan Pengolahan Kayu" loading="lazy">
          </span>
       </div>
    </footer>
-   <script src="./<?php echo aset('js/pemira.js'); ?>" defer></script>
+   <script src="<?php echo e(aset('js/pemira.js')); ?>" defer></script>
 </body>
 </html>
 <?php }
