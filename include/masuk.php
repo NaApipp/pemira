@@ -73,42 +73,69 @@ function lupakan_gagal(mysqli $con, string $kunci): void {
  */
 function jumlah_pemilih(mysqli $con, string $periode, string $org = 'bem'): int {
    if ($org === 'bem') {
-      $st = $con->prepare(
-         "SELECT (SELECT COUNT(*) FROM t_user WHERE pemilih = 'Y')
-               + (SELECT COUNT(*) FROM t_pemilih p LEFT JOIN t_user u ON u.id_user = p.nis AND u.pemilih = 'Y'
-                  WHERE p.periode = ? AND p.pilihan_bem IS NOT NULL AND u.id_user IS NULL)"
-      );
-      $st->bind_param('s', $periode);
-      $st->execute();
-      $st->bind_result($n);
-      $st->fetch();
-      $st->close();
-      return (int)$n;
+      try {
+         $st = @$con->prepare(
+            "SELECT (SELECT COUNT(*) FROM t_user WHERE pemilih = 'Y')
+                  + (SELECT COUNT(*) FROM t_pemilih p LEFT JOIN t_user u ON u.id_user = p.nis AND u.pemilih = 'Y'
+                     WHERE p.periode = ? AND p.pilihan_bem IS NOT NULL AND u.id_user IS NULL)"
+         );
+         if ($st) {
+            $st->bind_param('s', $periode);
+            $st->execute();
+            $st->bind_result($n);
+            $st->fetch();
+            $st->close();
+            return (int)$n;
+         }
+      } catch (Throwable $e) {
+         // Fallback bila kolom pilihan_bem belum ada di database
+      }
+
+      try {
+         $res = @$con->query("SELECT COUNT(*) FROM t_user WHERE pemilih = 'Y'");
+         if ($res instanceof mysqli_result) {
+            $row = $res->fetch_row();
+            $res->free();
+            return (int)($row[0] ?? 0);
+         }
+      } catch (Throwable $e) {
+         return 0;
+      }
+      return 0;
    }
 
    require_once __DIR__ . '/organisasi.php';
    $aktifIds = [];
-   $res = $con->query("SELECT id_user, fakultas FROM t_user WHERE pemilih = 'Y'");
-   if ($res) {
-      while ($r = $res->fetch_assoc()) {
-         if (petakan_fakultas_ke_hima($r['fakultas']) === $org) {
-            $aktifIds[$r['id_user']] = true;
+   try {
+      $res = @$con->query("SELECT id_user, fakultas FROM t_user WHERE pemilih = 'Y'");
+      if ($res instanceof mysqli_result) {
+         while ($r = $res->fetch_assoc()) {
+            if (petakan_fakultas_ke_hima($r['fakultas']) === $org) {
+               $aktifIds[$r['id_user']] = true;
+            }
          }
+         $res->free();
       }
+   } catch (Throwable $e) {
+      return 0;
    }
 
    $ekstra = 0;
-   $st = $con->prepare("SELECT nis FROM t_pemilih WHERE periode = ? AND pilihan_hima IS NOT NULL AND hima_org = ?");
-   if ($st) {
-      $st->bind_param('ss', $periode, $org);
-      $st->execute();
-      $st->bind_result($nis);
-      while ($st->fetch()) {
-         if (!isset($aktifIds[$nis])) {
-            $ekstra++;
+   try {
+      $st = @$con->prepare("SELECT nis FROM t_pemilih WHERE periode = ? AND pilihan_hima IS NOT NULL AND hima_org = ?");
+      if ($st) {
+         $st->bind_param('ss', $periode, $org);
+         $st->execute();
+         $st->bind_result($nis);
+         while ($st->fetch()) {
+            if (!isset($aktifIds[$nis])) {
+               $ekstra++;
+            }
          }
+         $st->close();
       }
-      $st->close();
+   } catch (Throwable $e) {
+      // Abaikan bila kolom hima_org belum tersedia
    }
 
    return count($aktifIds) + $ekstra;

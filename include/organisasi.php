@@ -81,13 +81,13 @@ function petakan_fakultas_ke_hima(?string $fakultas): ?string {
    if (isset(DAFTAR_ORGANISASI[$norm]) && DAFTAR_ORGANISASI[$norm]['jenis'] === 'hima') {
       return $norm;
    }
-   if (str_contains($norm, 'himatek') || str_contains($norm, 'teknik')) {
+   if (strpos($norm, 'himatek') !== false || strpos($norm, 'teknik') !== false) {
       return 'himatek';
    }
-   if (str_contains($norm, 'himasif') || str_contains($norm, 'sistem informasi') || $norm === 'sif' || $norm === 'si') {
+   if (strpos($norm, 'himasif') !== false || strpos($norm, 'sistem informasi') !== false || $norm === 'sif' || $norm === 'si') {
       return 'himasif';
    }
-   if (str_contains($norm, 'himadf') || str_contains($norm, 'desain') || str_contains($norm, 'furnitur') || $norm === 'df') {
+   if (strpos($norm, 'himadf') !== false || strpos($norm, 'desain') !== false || strpos($norm, 'furnitur') !== false || $norm === 'df') {
       return 'himadf';
    }
    return null;

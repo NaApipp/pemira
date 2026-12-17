@@ -147,30 +147,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !csrf_cocok()) {
                 <?php
                 // Ditaruh di penampung dulu, supaya pesan dari halaman yang berpindah tidak hilang
                 ob_start();
-                switch ($currentPage) {
-                  case 'user':
-                    include('./user/index.php');
-                    break;
-                  case 'kandidat':
-                    include('./kandidat/index.php');
-                    break;
-                  case 'perolehan':
-                    include('./perolehan.php');
-                    break;
-                  case 'edit_profil':
-                    include('./edit.php');
-                    break;
-                  case 'change_password':
-                    include('./pass.php');
-                    break;
-                  case 'logout':
-                    unset($_SESSION['id_admin'], $_SESSION['user'], $_SESSION['csrf_admin'], $_SESSION['sandi_lemah']);
-                    session_regenerate_id(true);
-                    header('Location: ./');
-                    exit;
-                  default:
-                    include('./welcome.php');
-                    break;
+                try {
+                  switch ($currentPage) {
+                    case 'user':
+                      include('./user/index.php');
+                      break;
+                    case 'kandidat':
+                      include('./kandidat/index.php');
+                      break;
+                    case 'perolehan':
+                      include('./perolehan.php');
+                      break;
+                    case 'edit_profil':
+                      include('./edit.php');
+                      break;
+                    case 'change_password':
+                      include('./pass.php');
+                      break;
+                    case 'logout':
+                      unset($_SESSION['id_admin'], $_SESSION['user'], $_SESSION['csrf_admin'], $_SESSION['sandi_lemah']);
+                      session_regenerate_id(true);
+                      header('Location: ./');
+                      exit;
+                    default:
+                      include('./welcome.php');
+                      break;
+                  }
+                } catch (Throwable $err) {
+                  error_log('Dashboard page error (' . $currentPage . '): ' . $err->getMessage());
+                  echo '<div class="alert alert-danger" role="alert">Terjadi kesalahan saat memuat halaman ini: ' . htmlspecialchars($err->getMessage()) . '</div>';
                 }
                 $isiHalaman = ob_get_clean();
                 if (!empty($_SESSION['pesan'])) {
@@ -233,18 +238,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !csrf_cocok()) {
       }
       $selectedOrgNama = org_info($selectedOrg)['nama'];
 
-      $kan = $con->prepare("SELECT nama_calon, suara FROM t_kandidat WHERE periode = ? AND kandidat_for = ? ORDER BY id_kandidat ASC");
       $chartLabels = [];
       $chartValues = [];
-      if ($kan) {
-        $kan->bind_param('ss', $selectedPeriode, $selectedOrg);
-        $kan->execute();
-        $kan->bind_result($cNama, $cSuara);
-        while ($kan->fetch()) {
-          $chartLabels[] = $cNama;
-          $chartValues[] = (int)$cSuara;
+      try {
+        $kan = @$con->prepare("SELECT nama_calon, suara FROM t_kandidat WHERE periode = ? AND kandidat_for = ? ORDER BY id_kandidat ASC");
+        if ($kan) {
+          $kan->bind_param('ss', $selectedPeriode, $selectedOrg);
+          $kan->execute();
+          $kan->bind_result($cNama, $cSuara);
+          while ($kan->fetch()) {
+            $chartLabels[] = $cNama;
+            $chartValues[] = (int)$cSuara;
+          }
+          $kan->close();
         }
-        $kan->close();
+      } catch (Throwable $e) {
+        $chartLabels = [];
+        $chartValues = [];
       }
       $palette = ['#4F68B8', '#F2B200', '#1B8A7A', '#C2522D', '#8A8FB5', '#A63D6F', '#2F448F'];
       $bgColors = [];

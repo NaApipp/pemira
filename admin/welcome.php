@@ -9,12 +9,21 @@ require_once __DIR__ . '/partisipasi.php';
 $periode = periode_aktif();
 $data    = ambil_partisipasi($con, $periode);
 
-$stmtK = $con->prepare("SELECT COUNT(*) FROM t_kandidat WHERE periode = ?");
-$stmtK->bind_param('s', $periode);
-$stmtK->execute();
-$stmtK->bind_result($totalKandidat);
-$stmtK->fetch();
-$stmtK->close();
+$totalKandidat = 0;
+try {
+   $stmtK = @$con->prepare("SELECT COUNT(*) FROM t_kandidat WHERE periode = ?");
+   if ($stmtK) {
+      $stmtK->bind_param('s', $periode);
+      $stmtK->execute();
+      $stmtK->bind_result($cntK);
+      if ($stmtK->fetch()) {
+         $totalKandidat = (int)$cntK;
+      }
+      $stmtK->close();
+   }
+} catch (Throwable $e) {
+   $totalKandidat = 0;
+}
 
 $siap = $totalKandidat >= 1 && $data['total'] > 0;
 ?>

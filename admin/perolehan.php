@@ -32,30 +32,34 @@ $totalSuara = 0;
 $topNama    = '-';
 $topSuara   = -1;
 
-$stmt = $con->prepare("SELECT id_kandidat, nama_calon, foto, suara FROM t_kandidat WHERE periode = ? AND kandidat_for = ? ORDER BY suara DESC, id_kandidat ASC");
-if ($stmt) {
-   $stmt->bind_param('ss', $selectedPeriode, $selectedOrg);
-   $stmt->execute();
-   $stmt->bind_result($kId, $kNama, $kFoto, $kSuara);
-   while ($stmt->fetch()) {
-      $imgPath = '../assets/img/kandidat/' . $kFoto;
-      if ($kFoto === '' || !is_file(dirname(__DIR__) . '/assets/img/kandidat/' . $kFoto)) {
-         $imgPath = '../assets/img/default.png';
+try {
+   $stmt = @$con->prepare("SELECT id_kandidat, nama_calon, foto, suara FROM t_kandidat WHERE periode = ? AND kandidat_for = ? ORDER BY suara DESC, id_kandidat ASC");
+   if ($stmt) {
+      $stmt->bind_param('ss', $selectedPeriode, $selectedOrg);
+      $stmt->execute();
+      $stmt->bind_result($kId, $kNama, $kFoto, $kSuara);
+      while ($stmt->fetch()) {
+         $imgPath = '../assets/img/kandidat/' . $kFoto;
+         if ($kFoto === '' || !is_file(dirname(__DIR__) . '/assets/img/kandidat/' . $kFoto)) {
+            $imgPath = '../assets/img/default.png';
+         }
+         $kSuara = (int)$kSuara;
+         $totalSuara += $kSuara;
+         if ($kSuara > $topSuara) {
+            $topSuara = $kSuara;
+            $topNama  = $kNama;
+         }
+         $rows[] = [
+            'id'    => $kId,
+            'nama'  => $kNama,
+            'foto'  => $imgPath,
+            'suara' => $kSuara,
+         ];
       }
-      $kSuara = (int)$kSuara;
-      $totalSuara += $kSuara;
-      if ($kSuara > $topSuara) {
-         $topSuara = $kSuara;
-         $topNama  = $kNama;
-      }
-      $rows[] = [
-         'id'    => $kId,
-         'nama'  => $kNama,
-         'foto'  => $imgPath,
-         'suara' => $kSuara,
-      ];
+      $stmt->close();
    }
-   $stmt->close();
+} catch (Throwable $e) {
+   $rows = [];
 }
 
 $totalPemilih = jumlah_pemilih($con, $selectedPeriode, $selectedOrg);

@@ -16,28 +16,36 @@ function ambil_partisipasi(mysqli $con, string $periode): array {
       'himadf'  => 0,
    ];
 
-   $st = $con->prepare("SELECT COUNT(*) FROM t_pemilih WHERE periode = ? AND pilihan_bem IS NOT NULL");
-   if ($st) {
-      $st->bind_param('s', $periode);
-      $st->execute();
-      $st->bind_result($cntB);
-      if ($st->fetch()) {
-         $sudahPerOrg['bem'] = (int)$cntB;
+   try {
+      $st = @$con->prepare("SELECT COUNT(*) FROM t_pemilih WHERE periode = ? AND pilihan_bem IS NOT NULL");
+      if ($st) {
+         $st->bind_param('s', $periode);
+         $st->execute();
+         $st->bind_result($cntB);
+         if ($st->fetch()) {
+            $sudahPerOrg['bem'] = (int)$cntB;
+         }
+         $st->close();
       }
-      $st->close();
+   } catch (Throwable $e) {
+      // Abaikan jika kolom pilihan_bem belum tersedia
    }
 
-   $stH = $con->prepare("SELECT hima_org, COUNT(*) FROM t_pemilih WHERE periode = ? AND pilihan_hima IS NOT NULL AND hima_org IS NOT NULL GROUP BY hima_org");
-   if ($stH) {
-      $stH->bind_param('s', $periode);
-      $stH->execute();
-      $stH->bind_result($hOrg, $cntH);
-      while ($stH->fetch()) {
-         if (isset($sudahPerOrg[$hOrg])) {
-            $sudahPerOrg[$hOrg] = (int)$cntH;
+   try {
+      $stH = @$con->prepare("SELECT hima_org, COUNT(*) FROM t_pemilih WHERE periode = ? AND pilihan_hima IS NOT NULL AND hima_org IS NOT NULL GROUP BY hima_org");
+      if ($stH) {
+         $stH->bind_param('s', $periode);
+         $stH->execute();
+         $stH->bind_result($hOrg, $cntH);
+         while ($stH->fetch()) {
+            if (isset($sudahPerOrg[$hOrg])) {
+               $sudahPerOrg[$hOrg] = (int)$cntH;
+            }
          }
+         $stH->close();
       }
-      $stH->close();
+   } catch (Throwable $e) {
+      // Abaikan jika kolom hima_org belum tersedia
    }
 
    $daftar = [];
