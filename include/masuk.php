@@ -67,19 +67,49 @@ function lupakan_gagal(mysqli $con, string $kunci): void {
 }
 
 /**
- * Jumlah pemilih satu periode: yang aktif, ditambah yang sudah memilih tetapi datanya
+ * Jumlah pemilih satu periode (semua/BEM atau khusus satu HIMA):
+ * yang aktif, ditambah yang sudah memilih pada area tersebut tetapi datanya
  * kemudian dihapus atau dinonaktifkan, supaya yang hadir tidak pernah melebihi total.
  */
-function jumlah_pemilih(mysqli $con, string $periode): int {
-   $st = $con->prepare(
-      "SELECT (SELECT COUNT(*) FROM t_user WHERE pemilih = 'Y')
-            + (SELECT COUNT(*) FROM t_pemilih p LEFT JOIN t_user u ON u.id_user = p.nis AND u.pemilih = 'Y'
-               WHERE p.periode = ? AND u.id_user IS NULL)"
-   );
-   $st->bind_param('s', $periode);
-   $st->execute();
-   $st->bind_result($n);
-   $st->fetch();
-   $st->close();
-   return (int)$n;
+function jumlah_pemilih(mysqli $con, string $periode, string $org = 'bem'): int {
+   if ($org === 'bem') {
+      $st = $con->prepare(
+         "SELECT (SELECT COUNT(*) FROM t_user WHERE pemilih = 'Y')
+               + (SELECT COUNT(*) FROM t_pemilih p LEFT JOIN t_user u ON u.id_user = p.nis AND u.pemilih = 'Y'
+                  WHERE p.periode = ? AND p.pilihan_bem IS NOT NULL AND u.id_user IS NULL)"
+      );
+      $st->bind_param('s', $periode);
+      $st->execute();
+      $st->bind_result($n);
+      $st->fetch();
+      $st->close();
+      return (int)$n;
+   }
+
+   require_once __DIR__ . '/organisasi.php';
+   $aktifIds = [];
+   $res = $con->query("SELECT id_user, fakultas FROM t_user WHERE pemilih = 'Y'");
+   if ($res) {
+      while ($r = $res->fetch_assoc()) {
+         if (petakan_fakultas_ke_hima($r['fakultas']) === $org) {
+            $aktifIds[$r['id_user']] = true;
+         }
+      }
+   }
+
+   $ekstra = 0;
+   $st = $con->prepare("SELECT nis FROM t_pemilih WHERE periode = ? AND pilihan_hima IS NOT NULL AND hima_org = ?");
+   if ($st) {
+      $st->bind_param('ss', $periode, $org);
+      $st->execute();
+      $st->bind_result($nis);
+      while ($st->fetch()) {
+         if (!isset($aktifIds[$nis])) {
+            $ekstra++;
+         }
+      }
+      $st->close();
+   }
+
+   return count($aktifIds) + $ekstra;
 }

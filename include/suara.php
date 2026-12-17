@@ -15,22 +15,22 @@ function kunci_suara(): string {
    return $kunci;
 }
 
-/** NIM dan periode ikut diikat, jadi isi kolom tidak bisa dipindah ke pemilih lain. */
-function kunci_pilihan(int $idKandidat, string $nis, string $periode): string {
+/** NIM, periode, dan jenis slot ('bem' atau 'hima') ikut diikat, jadi isi kolom tidak bisa dipindah ke pemilih, periode, atau area lain. */
+function kunci_pilihan(int $idKandidat, string $nis, string $periode, string $slot = 'bem'): string {
    $iv    = random_bytes(12);
    $tag   = '';
    // panjang tetap supaya hasil enkripsi tidak membocorkan besar ID
-   $sandi = openssl_encrypt(sprintf('%010d', $idKandidat), 'aes-256-gcm', kunci_suara(), OPENSSL_RAW_DATA, $iv, $tag, $nis . '|' . $periode);
+   $sandi = openssl_encrypt(sprintf('%010d', $idKandidat), 'aes-256-gcm', kunci_suara(), OPENSSL_RAW_DATA, $iv, $tag, $nis . '|' . $periode . '|' . $slot);
    if ($sandi === false) {
       throw new RuntimeException('Gagal mengenkripsi pilihan.');
    }
    return base64_encode($iv . $tag . $sandi);
 }
 
-function buka_pilihan(string $isi, string $nis, string $periode): int {
+function buka_pilihan(string $isi, string $nis, string $periode, string $slot = 'bem'): int {
    $biner = base64_decode($isi, true);
    $hasil = $biner !== false && strlen($biner) > 28
-      ? openssl_decrypt(substr($biner, 28), 'aes-256-gcm', kunci_suara(), OPENSSL_RAW_DATA, substr($biner, 0, 12), substr($biner, 12, 16), $nis . '|' . $periode)
+      ? openssl_decrypt(substr($biner, 28), 'aes-256-gcm', kunci_suara(), OPENSSL_RAW_DATA, substr($biner, 0, 12), substr($biner, 12, 16), $nis . '|' . $periode . '|' . $slot)
       : false;
    if ($hasil === false) {
       throw new RuntimeException('Pilihan tidak bisa dibuka dengan kunci yang terpasang.');

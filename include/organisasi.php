@@ -1,0 +1,151 @@
+<?php
+defined('BASEPATH') or die("No access direct allowed");
+
+/**
+ * Konfigurasi dan helper 4 organisasi Pemira:
+ * - bem     (seluruh mahasiswa aktif di t_user)
+ * - himasif (Himpunan Mahasiswa Sistem Informasi)
+ * - himatek (Himpunan Mahasiswa Teknik)
+ * - himadf  (Himpunan Mahasiswa Desain Furnitur)
+ */
+const DAFTAR_ORGANISASI = [
+   'bem' => [
+      'kode'      => 'bem',
+      'nama'      => 'BEM',
+      'panjang'   => 'Badan Eksekutif Mahasiswa',
+      'jabatan'   => 'Ketua dan Wakil Ketua BEM',
+      'jenis'     => 'bem',
+      'deskripsi' => 'Untuk seluruh mahasiswa aktif Polifurneka.',
+      'warna'     => '#2F448F',
+   ],
+   'himasif' => [
+      'kode'      => 'himasif',
+      'nama'      => 'HIMASIF',
+      'panjang'   => 'Himpunan Mahasiswa Sistem Informasi',
+      'jabatan'   => 'Ketua HIMASIF',
+      'jenis'     => 'hima',
+      'deskripsi' => 'Khusus mahasiswa jurusan Sistem Informasi.',
+      'warna'     => '#1B8A7A',
+   ],
+   'himatek' => [
+      'kode'      => 'himatek',
+      'nama'      => 'HIMATEK',
+      'panjang'   => 'Himpunan Mahasiswa Teknik',
+      'jabatan'   => 'Ketua HIMATEK',
+      'jenis'     => 'hima',
+      'deskripsi' => 'Khusus mahasiswa Fakultas / Jurusan Teknik.',
+      'warna'     => '#C2522D',
+   ],
+   'himadf' => [
+      'kode'      => 'himadf',
+      'nama'      => 'HIMADF',
+      'panjang'   => 'Himpunan Mahasiswa Desain Furnitur',
+      'jabatan'   => 'Ketua HIMADF',
+      'jenis'     => 'hima',
+      'deskripsi' => 'Khusus mahasiswa jurusan Desain Furnitur.',
+      'warna'     => '#5A1EB2',
+   ],
+];
+
+function org_semua(): array {
+   return DAFTAR_ORGANISASI;
+}
+
+function org_hima_list(): array {
+   return ['himasif', 'himatek', 'himadf'];
+}
+
+function org_valid(string $kode): bool {
+   return isset(DAFTAR_ORGANISASI[$kode]);
+}
+
+function org_info(string $kode): ?array {
+   return DAFTAR_ORGANISASI[$kode] ?? null;
+}
+
+/** Periode akademik berjalan, misalnya 2026/2027. */
+function periode_aktif(): string {
+   $thn = (int)date('Y');
+   return $thn . '/' . ($thn + 1);
+}
+
+/**
+ * Memetakan isi kolom `t_user.fakultas` ke kode HIMA ('himasif', 'himatek', 'himadf').
+ * Mendukung kode langsung ('himatek') maupun nama fakultas/prodi ('Fakultas Teknik', 'Teknik', dll.).
+ */
+function petakan_fakultas_ke_hima(?string $fakultas): ?string {
+   $norm = mb_strtolower(trim((string)$fakultas));
+   if ($norm === '') {
+      return null;
+   }
+   if (isset(DAFTAR_ORGANISASI[$norm]) && DAFTAR_ORGANISASI[$norm]['jenis'] === 'hima') {
+      return $norm;
+   }
+   if (str_contains($norm, 'himatek') || str_contains($norm, 'teknik')) {
+      return 'himatek';
+   }
+   if (str_contains($norm, 'himasif') || str_contains($norm, 'sistem informasi') || $norm === 'sif' || $norm === 'si') {
+      return 'himasif';
+   }
+   if (str_contains($norm, 'himadf') || str_contains($norm, 'desain') || str_contains($norm, 'furnitur') || $norm === 'df') {
+      return 'himadf';
+   }
+   return null;
+}
+
+function user_boleh_org(?string $fakultas, string $org): bool {
+   if (!org_valid($org)) {
+      return false;
+   }
+   if ($org === 'bem') {
+      return true;
+   }
+   return petakan_fakultas_ke_hima($fakultas) === $org;
+}
+
+/** Label tampil untuk kolom fakultas di meja panitia. */
+function label_fakultas(?string $fakultas): string {
+   $asli = trim((string)$fakultas);
+   $hima = petakan_fakultas_ke_hima($asli);
+   if ($hima === null) {
+      return $asli !== '' ? $asli : '-';
+   }
+   $namaHima = DAFTAR_ORGANISASI[$hima]['nama'];
+   if (mb_strtolower($asli) === $hima) {
+      return $namaHima;
+   }
+   return $asli . ' (' . $namaHima . ')';
+}
+
+/**
+ * Base path URL aplikasi ('' jika di root domain, '/pemira' jika di subfolder).
+ * Menghindari masalah path relatif ./ saat URL memakai /bem atau /bem/vote.
+ */
+function app_base_path(): string {
+   $script = str_replace('\\', '/', (string)($_SERVER['SCRIPT_NAME'] ?? ''));
+   $dir    = rtrim(dirname($script), '/');
+   if ($dir === '' || $dir === '.') {
+      return '';
+   }
+   // Jika dipanggil dari /admin/... atau dari stub /bem/..., /himasif/..., pangkas segmennya
+   if (preg_match('#^(.*?)/(?:admin|bem|himasif|himatek|himadf)(?:/.*)?$#', $dir, $m)) {
+      return $m[1];
+   }
+   return $dir;
+}
+
+function org_url(string $org, string $sub = ''): string {
+   $base = app_base_path();
+   $path = $base . '/' . $org . '/';
+   if ($sub !== '') {
+      $parts = explode('?', ltrim($sub, '/'), 2);
+      $seg   = rtrim($parts[0], '/');
+      if ($seg !== '') {
+         $path .= $seg . '/';
+      }
+      if (isset($parts[1]) && $parts[1] !== '') {
+         $path .= '?' . $parts[1];
+      }
+   }
+   return $path;
+}
