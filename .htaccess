@@ -1,0 +1,5 @@
+Options -Indexes
+# File yang tidak boleh diunduh pengunjung
+<FilesMatch "(^\.|\.(sql|md|log|bak)$)">
+   Require all denied
+</FilesMatch>

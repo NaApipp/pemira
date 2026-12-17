@@ -1,0 +1,4 @@
+# Folder unggahan: file skrip tidak pernah dijalankan atau dikirim
+<FilesMatch "(?i)\.(php\d?|phtml|phar|pht|phps|cgi|pl|py|htaccess)(\.|$)">
+   Require all denied
+</FilesMatch>
