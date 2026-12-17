@@ -3,19 +3,23 @@ if (!isset($_SESSION['id_admin']) || !isset($_GET['id'])) {
    header('Location: ../');
    exit;
 }
+require_once __DIR__ . '/../../include/organisasi.php';
 
 $id  = (int)$_GET['id'];
-$sql = $con->prepare("SELECT id_kandidat, nama_calon, foto, visi, misi, suara, periode FROM t_kandidat WHERE id_kandidat = ?");
+$sql = $con->prepare("SELECT id_kandidat, nama_calon, foto, visi, misi, suara, periode, kandidat_for FROM t_kandidat WHERE id_kandidat = ?");
 $sql->bind_param('i', $id);
 $sql->execute();
 $sql->store_result();
-$sql->bind_result($id, $nama, $foto, $visi, $misi, $suara, $periode);
+$sql->bind_result($id, $nama, $foto, $visi, $misi, $suara, $periode, $kandidatFor);
 $sql->fetch();
 $sql->close();
 
 $isian = $_SESSION['isian'] ?? [];
 unset($_SESSION['isian']);
-[$nama, $visi, $misi] = [$isian['nama'] ?? $nama, $isian['visi'] ?? $visi, $isian['misi'] ?? $misi];
+$nama        = $isian['nama'] ?? $nama;
+$visi        = $isian['visi'] ?? $visi;
+$misi        = $isian['misi'] ?? $misi;
+$kandidatFor = $isian['kandidat_for'] ?? ($kandidatFor ?: 'bem');
 
 $imgPath = '../assets/img/kandidat/' . $foto;
 if ($foto === '' || !is_file(dirname(__DIR__, 2) . '/assets/img/kandidat/' . $foto)) {
@@ -37,6 +41,19 @@ if ($foto === '' || !is_file(dirname(__DIR__, 2) . '/assets/img/kandidat/' . $fo
       <form action="./kandidat/update.php" method="post" enctype="multipart/form-data" class="form-horizontal">
          <?php echo input_csrf(); ?>
          <input type="hidden" name="id" value="<?php echo (int)$id; ?>" />
+
+         <div class="form-group">
+            <label class="col-sm-3 control-label" for="kandidat_for">Organisasi</label>
+            <div class="col-md-8">
+               <select id="kandidat_for" name="kandidat_for" class="form-control" required>
+                  <?php foreach (org_semua() as $kode => $info): ?>
+                     <option value="<?php echo htmlspecialchars($kode); ?>" <?php if ($kandidatFor === $kode) echo 'selected'; ?>>
+                        <?php echo htmlspecialchars($info['nama'] . ' — ' . $info['panjang']); ?>
+                     </option>
+                  <?php endforeach; ?>
+               </select>
+            </div>
+         </div>
 
          <div class="form-group">
             <label class="col-sm-3 control-label">No Urut / Nama</label>
@@ -72,7 +89,7 @@ if ($foto === '' || !is_file(dirname(__DIR__, 2) . '/assets/img/kandidat/' . $fo
                <button type="submit" name="update" value="Update Kandidat" class="btn btn-success">
                   <i class="fa fa-save"></i> Update Kandidat
                </button>
-               <button type="button" onclick="window.history.go(-1)" class="btn btn-default">
+               <button type="button" onclick="window.history.back()" class="btn btn-default">
                   Batal
                </button>
             </div>

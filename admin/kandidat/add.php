@@ -3,8 +3,13 @@ if (!isset($_SESSION['id_admin'])) {
    header('Location: ../');
    exit;
 }
+require_once __DIR__ . '/../../include/organisasi.php';
 $isian = $_SESSION['isian'] ?? [];
 unset($_SESSION['isian']);
+$defaultOrg = strtolower(trim((string)($isian['kandidat_for'] ?? ($_GET['org'] ?? 'bem'))));
+if (!org_valid($defaultOrg)) {
+   $defaultOrg = 'bem';
+}
 ?>
 <div class="page-header-bar">
    <h3>Tambah Kandidat Baru</h3>
@@ -15,6 +20,19 @@ unset($_SESSION['isian']);
    <div class="col-md-8">
       <form action="./kandidat/simpan.php" method="post" enctype="multipart/form-data" class="form-horizontal">
          <?php echo input_csrf(); ?>
+         <div class="form-group">
+            <label class="col-sm-3 control-label" for="kandidat_for">Organisasi</label>
+            <div class="col-md-7">
+               <select id="kandidat_for" name="kandidat_for" class="form-control" required>
+                  <?php foreach (org_semua() as $kode => $info): ?>
+                     <option value="<?php echo htmlspecialchars($kode); ?>" <?php if ($defaultOrg === $kode) echo 'selected'; ?>>
+                        <?php echo htmlspecialchars($info['nama'] . ' — ' . $info['panjang']); ?>
+                     </option>
+                  <?php endforeach; ?>
+               </select>
+            </div>
+         </div>
+
          <div class="form-group">
             <label class="col-sm-3 control-label">No Urut / Nama</label>
             <div class="col-md-7">
@@ -51,7 +69,7 @@ unset($_SESSION['isian']);
                <button type="submit" name="add_kandidat" value="Tambah Kandidat" class="btn btn-success">
                   <i class="fa fa-save"></i> Simpan Kandidat
                </button>
-               <button type="button" onclick="window.history.go(-1)" class="btn btn-default">
+               <button type="button" onclick="window.history.back()" class="btn btn-default">
                   Batal
                </button>
             </div>

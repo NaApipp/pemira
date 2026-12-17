@@ -1,6 +1,7 @@
 <?php
 define('BASEPATH', __DIR__);
 require __DIR__ . '/../include/sesi.php';
+require __DIR__ . '/../include/organisasi.php';
 mulai_sesi();
 
 if (!isset($_SESSION['id_admin']) || !empty($_SESSION['sandi_lemah'])) {
@@ -10,22 +11,23 @@ if (!isset($_SESSION['id_admin']) || !empty($_SESSION['sandi_lemah'])) {
 
 include('../include/connection.php');
 
-if (!empty($_POST['periode'])) {
-   $periode = $_POST['periode'];
+$periode = !empty($_POST['periode']) ? (string)$_POST['periode'] : periode_aktif();
+$org     = strtolower(trim((string)($_POST['org'] ?? '')));
+
+if ($org !== '' && org_valid($org)) {
+   $get = $con->prepare("SELECT id_kandidat, nama_calon, foto, visi, misi, suara, periode, kandidat_for FROM t_kandidat WHERE periode = ? AND kandidat_for = ? ORDER BY id_kandidat ASC");
+   $get->bind_param('ss', $periode, $org);
 } else {
-   $now     = date('Y');
-   $dpn     = date('Y') + 1;
-   $periode = $now . '/' . $dpn;
+   $get = $con->prepare("SELECT id_kandidat, nama_calon, foto, visi, misi, suara, periode, kandidat_for FROM t_kandidat WHERE periode = ? ORDER BY FIELD(kandidat_for, 'bem', 'himasif', 'himatek', 'himadf'), id_kandidat ASC");
+   $get->bind_param('s', $periode);
 }
 
-$get = $con->prepare("SELECT id_kandidat, nama_calon, foto, visi, misi, suara, periode FROM t_kandidat WHERE periode = ? ORDER BY id_kandidat ASC");
-$get->bind_param('s', $periode);
 $get->execute();
 $get->store_result();
 $htg = $get->num_rows();
 
 if ($htg > 0) {
-   $get->bind_result($id, $nama, $foto, $visi, $misi, $suara, $per);
+   $get->bind_result($id, $nama, $foto, $visi, $misi, $suara, $per, $kFor);
    ?>
    <div class="row">
       <?php
@@ -34,12 +36,14 @@ if ($htg > 0) {
          if ($foto === '' || !is_file(dirname(__DIR__) . '/assets/img/kandidat/' . $foto)) {
             $imgPath = '../assets/img/default.png';
          }
+         $orgLabel = org_info($kFor)['nama'] ?? strtoupper($kFor);
       ?>
       <div class="col-md-3 col-sm-6">
          <div class="admin-candidate-card">
             <div class="admin-candidate-card__media">
                <img src="<?php echo htmlspecialchars($imgPath); ?>" alt="Foto <?php echo htmlspecialchars($nama); ?>">
                <span class="admin-candidate-card__votes"><?php echo (int)$suara; ?> Suara</span>
+               <span class="badge-pill badge-pill--pending" style="position:absolute; top:8px; left:8px;"><?php echo htmlspecialchars($orgLabel); ?></span>
             </div>
             <div class="admin-candidate-card__body">
                <h4><?php echo htmlspecialchars($nama); ?></h4>
@@ -57,10 +61,10 @@ if ($htg > 0) {
    </div>
    <?php
 } else {
+   $ketOrg = ($org !== '' && org_valid($org)) ? ' untuk ' . htmlspecialchars(org_info($org)['nama']) : '';
    echo '<div class="alert alert-warning" style="text-align:center; border-radius:12px; padding:28px;">
             <img class="kosong" src="../assets/img/maskot/avatar.webp" alt="">
-            <h4 style="margin-top:8px;">Belum ada kandidat untuk periode ' . htmlspecialchars($periode) . '</h4>
+            <h4 style="margin-top:8px;">Belum ada kandidat' . $ketOrg . ' pada periode ' . htmlspecialchars($periode) . '</h4>
          </div>';
 }
 $get->close();
-?>

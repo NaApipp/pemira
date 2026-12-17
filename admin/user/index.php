@@ -5,7 +5,6 @@ if (!isset($_SESSION['id_admin'])) {
 }
 
 if (isset($_GET['action'])) {
-
    switch ($_GET['action']) {
       case 'tambah':
          include('./user/add.php');
@@ -15,8 +14,8 @@ if (isset($_GET['action'])) {
          include('./user/edit.php');
          break;
 
-      case 'tanggal':
-         include('./user/tanggal.php');
+      case 'import':
+         include('./user/import.php');
          break;
 
       case 'riwayat':
@@ -24,35 +23,27 @@ if (isset($_GET['action'])) {
          break;
 
       case 'hapus':
-
          if (isset($_GET['id']) && csrf_cocok()) {
+            $nis = trim((string)$_GET['id']);
 
-            $nis   = strip_tags(mysqli_real_escape_string($con, $_GET['id']));
-
-            $sql   = $con->prepare("DELETE FROM t_user WHERE id_user = ?");
+            $sql = $con->prepare("DELETE FROM t_user WHERE id_user = ?");
             $sql->bind_param('s', $nis);
             $sql->execute();
+            $sql->close();
             pesan('sukses', 'Mahasiswa sudah dihapus.');
 
             header('location: ?page=user');
             exit;
-
          } else {
-
             header('location: ./');
             exit;
-
          }
-
          break;
+
       default:
          include('./user/list.php');
          break;
    }
-
 } else {
-
    include('./user/list.php');
-
 }
-?>

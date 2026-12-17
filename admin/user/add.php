@@ -4,15 +4,14 @@ if (!isset($_SESSION['id_admin'])) {
    exit;
 }
 
-require_once __DIR__ . '/../../include/masuk.php';
+require_once __DIR__ . '/../../include/organisasi.php';
 $formError = '';
 
 if (isset($_POST['add_user'])) {
-   $nis  = trim((string)$_POST['nis']);
-   $nama = trim((string)$_POST['nama']);
-   $jk   = trim((string)($_POST['jk'] ?? ''));
-   $kls  = trim((string)($_POST['kelas'] ?? ''));
-   $tgl  = baca_tanggal((string)($_POST['lahir'] ?? ''));
+   $nis      = trim((string)($_POST['nis'] ?? ''));
+   $nama     = trim((string)($_POST['nama'] ?? ''));
+   $jk       = trim((string)($_POST['jk'] ?? ''));
+   $fakultas = trim((string)($_POST['fakultas'] ?? ''));
 
    $get_id = $con->prepare("SELECT id_user FROM t_user WHERE id_user = ?");
    $get_id->bind_param('s', $nis);
@@ -21,20 +20,25 @@ if (isset($_POST['add_user'])) {
    $numb = $get_id->num_rows();
    $get_id->close();
 
-   if ($nis === '' || $nama === '' || $jk === '' || $kls === '' || $kls === '#') {
+   if ($nis === '' || $nama === '' || $jk === '' || $fakultas === '') {
       $formError = 'Semua form wajib diisi dengan lengkap.';
-   } else if (!preg_match("/^[a-zA-Z \'.]*$/", $nama)) {
-      $formError = 'Nama hanya boleh mengandung huruf, spasi, titik (.), dan petik tunggal.';
-   } else if ($tgl === null) {
-      $formError = 'Tanggal lahir belum diisi atau tidak masuk akal.';
-   } else if ($numb > 0) {
+   } elseif (mb_strlen($nis) > 15) {
+      $formError = 'NIM paling panjang 15 karakter.';
+   } elseif (mb_strlen($nama) > 50 || !preg_match("/^[\p{L}\s.',-]+$/u", $nama)) {
+      $formError = 'Nama hanya boleh mengandung huruf, spasi, titik, koma, tanda hubung, dan petik tunggal (maks 50 karakter).';
+   } elseif (!in_array($jk, ['L', 'P'], true)) {
+      $formError = 'Jenis kelamin tidak valid.';
+   } elseif (petakan_fakultas_ke_hima($fakultas) === null) {
+      $formError = 'Fakultas / HIMA tidak valid.';
+   } elseif ($numb > 0) {
       $formError = 'NIM tersebut sudah terdaftar.';
    } else {
-      $sql = $con->prepare("INSERT INTO t_user(id_user, fullname, id_kelas, jk, tgl_lahir) VALUES(?, ?, ?, ?, ?)");
-      $sql->bind_param('sssss', $nis, $nama, $kls, $jk, $tgl);
+      $sql = $con->prepare("INSERT INTO t_user (id_user, fullname, fakultas, jk) VALUES (?, ?, ?, ?)");
+      $sql->bind_param('ssss', $nis, $nama, $fakultas, $jk);
       $sql->execute();
       $sql->close();
 
+      pesan('sukses', "Mahasiswa $nama berhasil ditambahkan.");
       header('Location: ?page=user');
       exit;
    }
@@ -58,22 +62,14 @@ if (isset($_POST['add_user'])) {
          <div class="form-group">
             <label class="col-sm-3 control-label">NIM</label>
             <div class="col-md-5">
-               <input class="form-control" type="text" name="nis" placeholder="Contoh: 21010045" required />
+               <input class="form-control" type="text" name="nis" maxlength="15" placeholder="Contoh: 21010045" value="<?php echo htmlspecialchars((string)($_POST['nis'] ?? '')); ?>" required />
             </div>
          </div>
 
          <div class="form-group">
             <label class="col-sm-3 control-label">Nama Mahasiswa</label>
             <div class="col-md-7">
-               <input class="form-control" name="nama" type="text" placeholder="Nama Lengkap Mahasiswa" required />
-            </div>
-         </div>
-
-         <div class="form-group">
-            <label class="col-sm-3 control-label" for="tgl-lahir">Tanggal lahir</label>
-            <div class="col-md-5">
-               <input class="form-control" type="date" id="tgl-lahir" name="lahir" value="<?php echo htmlspecialchars((string)($_POST['lahir'] ?? '')); ?>" required />
-               <p class="help-block">Dipakai peserta untuk masuk, bersama NIM.</p>
+               <input class="form-control" name="nama" type="text" maxlength="50" placeholder="Nama Lengkap Mahasiswa" value="<?php echo htmlspecialchars((string)($_POST['nama'] ?? '')); ?>" required />
             </div>
          </div>
 
@@ -81,30 +77,26 @@ if (isset($_POST['add_user'])) {
             <label class="col-sm-3 control-label">Jenis Kelamin</label>
             <div class="col-md-8" style="padding-top: 6px;">
                <label class="radio-inline">
-                  <input type="radio" name="jk" value="L" id="L" required> Laki-laki
+                  <input type="radio" name="jk" value="L" id="L" <?php if (($_POST['jk'] ?? '') === 'L') echo 'checked'; ?> required> Laki-laki
                </label>
                <label class="radio-inline">
-                  <input type="radio" name="jk" value="P" id="P"> Perempuan
+                  <input type="radio" name="jk" value="P" id="P" <?php if (($_POST['jk'] ?? '') === 'P') echo 'checked'; ?>> Perempuan
                </label>
             </div>
          </div>
 
          <div class="form-group">
-            <label class="col-sm-3 control-label">Kelas</label>
-            <div class="col-md-6">
-               <select name="kelas" required class="form-control">
-                  <option value="">-- Pilih Kelas --</option>
-                  <?php
-                  $kelasRes = mysqli_query($con, "SELECT id_kelas, nama_kelas FROM t_kelas ORDER BY nama_kelas ASC");
-                  while ($key = mysqli_fetch_array($kelasRes)) {
-                     ?>
-                     <option value="<?php echo htmlspecialchars($key['id_kelas']); ?>">
-                        <?php echo htmlspecialchars($key['nama_kelas']); ?>
+            <label class="col-sm-3 control-label" for="fakultas-select">Fakultas / HIMA</label>
+            <div class="col-md-7">
+               <select id="fakultas-select" name="fakultas" required class="form-control">
+                  <option value="">-- Pilih HIMA / Fakultas --</option>
+                  <?php foreach (org_hima_list() as $kodeHima): $infoH = org_info($kodeHima); ?>
+                     <option value="<?php echo htmlspecialchars($kodeHima); ?>" <?php if (($_POST['fakultas'] ?? '') === $kodeHima) echo 'selected'; ?>>
+                        <?php echo htmlspecialchars($infoH['nama'] . ' — ' . $infoH['panjang']); ?>
                      </option>
-                     <?php
-                  }
-                  ?>
+                  <?php endforeach; ?>
                </select>
+               <p class="help-block">Menentukan link HIMA mana yang dapat dipilih oleh NIM ini (selain BEM).</p>
             </div>
          </div>
 

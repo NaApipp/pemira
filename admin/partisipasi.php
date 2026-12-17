@@ -1,46 +1,70 @@
 <?php
 defined('BASEPATH') or die("No access direct allowed");
 
+require_once __DIR__ . '/../include/organisasi.php';
 require_once __DIR__ . '/../include/masuk.php';
 
-/** Ringkasan partisipasi periode berjalan, total dan per kelas. Tidak memuat perolehan kandidat. */
+/** Ringkasan partisipasi periode berjalan, total (BEM) dan per organisasi. Tidak memuat perolehan kandidat. */
 function ambil_partisipasi(mysqli $con, string $periode): array {
-   $total = jumlah_pemilih($con, $periode);
+   $orgs = org_semua();
+   $totalBem = jumlah_pemilih($con, $periode, 'bem');
 
-   $st = $con->prepare("SELECT COUNT(*) FROM t_pemilih WHERE periode = ?");
-   $st->bind_param('s', $periode);
-   $st->execute();
-   $st->bind_result($sudah);
-   $st->fetch();
-   $st->close();
+   $sudahPerOrg = [
+      'bem'     => 0,
+      'himasif' => 0,
+      'himatek' => 0,
+      'himadf'  => 0,
+   ];
 
-   $kelas = [];
-   $st = $con->prepare(
-      "SELECT k.id_kelas, k.nama_kelas, COUNT(DISTINCT u.id_user), COUNT(DISTINCT p.nis)
-       FROM t_kelas k
-       JOIN t_user u ON u.id_kelas = k.id_kelas AND u.pemilih = 'Y'
-       LEFT JOIN t_pemilih p ON p.nis = u.id_user AND p.periode = ?
-       GROUP BY k.id_kelas, k.nama_kelas
-       ORDER BY COUNT(DISTINCT p.nis) / COUNT(DISTINCT u.id_user), k.nama_kelas"
-   );
-   $st->bind_param('s', $periode);
-   $st->execute();
-   $st->bind_result($id, $nama, $jml, $hadir);
-   while ($st->fetch()) {
-      $kelas[] = [
-         'id'     => $id,
-         'nama'   => $nama,
-         'total'  => (int)$jml,
-         'sudah'  => (int)$hadir,
-         'persen' => (int)round($hadir / $jml * 100),
+   $st = $con->prepare("SELECT COUNT(*) FROM t_pemilih WHERE periode = ? AND pilihan_bem IS NOT NULL");
+   if ($st) {
+      $st->bind_param('s', $periode);
+      $st->execute();
+      $st->bind_result($cntB);
+      if ($st->fetch()) {
+         $sudahPerOrg['bem'] = (int)$cntB;
+      }
+      $st->close();
+   }
+
+   $stH = $con->prepare("SELECT hima_org, COUNT(*) FROM t_pemilih WHERE periode = ? AND pilihan_hima IS NOT NULL AND hima_org IS NOT NULL GROUP BY hima_org");
+   if ($stH) {
+      $stH->bind_param('s', $periode);
+      $stH->execute();
+      $stH->bind_result($hOrg, $cntH);
+      while ($stH->fetch()) {
+         if (isset($sudahPerOrg[$hOrg])) {
+            $sudahPerOrg[$hOrg] = (int)$cntH;
+         }
+      }
+      $stH->close();
+   }
+
+   $daftar = [];
+   foreach ($orgs as $kode => $info) {
+      $jml   = $kode === 'bem' ? $totalBem : jumlah_pemilih($con, $periode, $kode);
+      $hadir = $sudahPerOrg[$kode] ?? 0;
+      $daftar[] = [
+         'id'     => $kode,
+         'nama'   => $info['nama'],
+         'total'  => $jml,
+         'sudah'  => $hadir,
+         'persen' => $jml > 0 ? (int)min(100, round($hadir / $jml * 100)) : 0,
       ];
    }
-   $st->close();
 
+   usort($daftar, function ($a, $b) {
+      if ($a['persen'] === $b['persen']) {
+         return strcmp($a['nama'], $b['nama']);
+      }
+      return $a['persen'] <=> $b['persen'];
+   });
+
+   $sudahBem = $sudahPerOrg['bem'];
    return [
-      'total'  => $total,
-      'sudah'  => (int)$sudah,
-      'persen' => $total > 0 ? min(100, round($sudah / $total * 100, 1)) : 0,
-      'kelas'  => $kelas,
+      'total'  => $totalBem,
+      'sudah'  => $sudahBem,
+      'persen' => $totalBem > 0 ? min(100, round($sudahBem / $totalBem * 100, 1)) : 0,
+      'orgs'   => $daftar,
    ];
 }

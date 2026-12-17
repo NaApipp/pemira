@@ -10,6 +10,7 @@ if (!isset($_SESSION['id_admin'])) {
 }
 
 include('../include/connection.php');
+require_once __DIR__ . '/../include/organisasi.php';
 
 $currentPage = $_GET['page'] ?? '';
 
@@ -115,9 +116,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !csrf_cocok()) {
             <li <?php if ($currentPage === 'kandidat') { echo 'class="active"'; } ?>>
               <a href="?page=kandidat"><i class="fa fa-user"></i> <span>Kandidat</span></a>
             </li>
-            <li <?php if ($currentPage === 'kelas') { echo 'class="active"'; } ?>>
-              <a href="?page=kelas"><i class="fa fa-university"></i> <span>Kelas</span></a>
-            </li>
             <li <?php if ($currentPage === 'perolehan') { echo 'class="active"'; } ?>>
               <a href="?page=perolehan"><i class="fa fa-bar-chart"></i> <span>Perolehan suara</span></a>
             </li>
@@ -152,9 +150,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !csrf_cocok()) {
                 switch ($currentPage) {
                   case 'user':
                     include('./user/index.php');
-                    break;
-                  case 'kelas':
-                    include('./kelas/index.php');
                     break;
                   case 'kandidat':
                     include('./kandidat/index.php');
@@ -210,11 +205,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !csrf_cocok()) {
 
     <script type="text/javascript">
     <?php if ($currentPage === 'kandidat') { ?>
-      function loadKandidat(periodeVal) {
+      function loadKandidat(periodeVal, orgVal) {
         $.ajax({
           url: 'ajax.php',
-          method: periodeVal ? 'POST' : 'GET',
-          data: periodeVal ? { periode: periodeVal } : {},
+          method: 'POST',
+          data: { periode: periodeVal || '', org: orgVal || '' },
           success: function(data) {
             $('#data').html(data);
           }
@@ -222,22 +217,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !csrf_cocok()) {
       }
 
       $(document).ready(function() {
-        loadKandidat($('#periode').val());
-        $('#periode').change(function() {
-          loadKandidat($(this).val());
+        loadKandidat($('#periode').val(), $('#org-filter').val());
+        $('#periode, #org-filter').change(function() {
+          loadKandidat($('#periode').val(), $('#org-filter').val());
         });
       });
     <?php } ?>
 
     <?php if ($currentPage === 'perolehan') {
-      $defaultPeriode = date('Y') . '/' . (date('Y') + 1);
+      $defaultPeriode  = periode_aktif();
       $selectedPeriode = isset($_GET['periode']) && $_GET['periode'] !== '' ? $_GET['periode'] : $defaultPeriode;
+      $selectedOrg     = strtolower(trim((string)($_GET['org'] ?? 'bem')));
+      if (!org_valid($selectedOrg)) {
+        $selectedOrg = 'bem';
+      }
+      $selectedOrgNama = org_info($selectedOrg)['nama'];
 
-      $kan = $con->prepare("SELECT nama_calon, suara FROM t_kandidat WHERE periode = ? ORDER BY id_kandidat ASC");
+      $kan = $con->prepare("SELECT nama_calon, suara FROM t_kandidat WHERE periode = ? AND kandidat_for = ? ORDER BY id_kandidat ASC");
       $chartLabels = [];
       $chartValues = [];
       if ($kan) {
-        $kan->bind_param('s', $selectedPeriode);
+        $kan->bind_param('ss', $selectedPeriode, $selectedOrg);
         $kan->execute();
         $kan->bind_result($cNama, $cSuara);
         while ($kan->fetch()) {
@@ -289,7 +289,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !csrf_cocok()) {
             maintainAspectRatio: false,
             title: {
               display: true,
-              text: 'Perolehan Suara Periode <?php echo htmlspecialchars($selectedPeriode, ENT_QUOTES); ?>',
+              text: 'Perolehan Suara <?php echo htmlspecialchars($selectedOrgNama, ENT_QUOTES); ?> — Periode <?php echo htmlspecialchars($selectedPeriode, ENT_QUOTES); ?>',
               fontSize: 18
             },
             legend: {
@@ -319,14 +319,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !csrf_cocok()) {
           var canvasEl = document.getElementById('canvas');
           if (!canvasEl) return;
           canvasEl.toBlob(function(blob) {
-            saveAs(blob, 'perolehan-pemira-<?php echo preg_replace("/[^0-9A-Za-z_-]/", "-", $selectedPeriode); ?>.png');
+            saveAs(blob, 'perolehan-<?php echo htmlspecialchars($selectedOrg, ENT_QUOTES); ?>-<?php echo preg_replace("/[^0-9A-Za-z_-]/", "-", $selectedPeriode); ?>.png');
           });
         });
 
         $('#export-csv').on('click', function() {
-          var rows = [['Kandidat', 'Jumlah Suara', 'Periode']];
+          var rows = [['Organisasi', 'Kandidat', 'Jumlah Suara', 'Periode']];
           for (var i = 0; i < pemiraLabels.length; i++) {
             rows.push([
+              '<?php echo htmlspecialchars($selectedOrgNama, ENT_QUOTES); ?>',
               '"' + String(pemiraLabels[i]).replace(/"/g, '""') + '"',
               pemiraData[i],
               '<?php echo htmlspecialchars($selectedPeriode, ENT_QUOTES); ?>'
@@ -334,7 +335,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !csrf_cocok()) {
           }
           var csv = rows.map(function(r) { return r.join(','); }).join('\n');
           var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-          saveAs(blob, 'rekap-pemira-<?php echo preg_replace("/[^0-9A-Za-z_-]/", "-", $selectedPeriode); ?>.csv');
+          saveAs(blob, 'rekap-<?php echo htmlspecialchars($selectedOrg, ENT_QUOTES); ?>-<?php echo preg_replace("/[^0-9A-Za-z_-]/", "-", $selectedPeriode); ?>.csv');
         });
       });
     <?php } ?>

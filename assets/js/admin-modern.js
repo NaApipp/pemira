@@ -39,7 +39,10 @@
       const m = document.getElementById('modalReset');
       m.querySelector('[data-reset-isi="nama"]').textContent = reset.dataset.resetNama;
       m.querySelector('[data-reset-isi="nis"]').textContent = reset.dataset.resetNis;
+      m.querySelector('[data-reset-isi="org"]').textContent = reset.dataset.resetOrgLabel || '';
       m.querySelector('[data-reset-input]').value = reset.dataset.resetNis;
+      const areaInput = m.querySelector('[data-reset-area-input]');
+      if (areaInput) areaInput.value = reset.dataset.resetArea || 'bem';
       m.querySelector('textarea').value = '';
       return;
     }
@@ -86,23 +89,23 @@
     gambar(data.persen);
     q('sudah').textContent = data.sudah;
     q('total').textContent = data.total;
-    const daftar = q('kelas');
-    if (!daftar) return;
-    data.kelas.forEach((k) => {
-      const a = [...daftar.querySelectorAll('[data-kelas]')].find((el) => el.dataset.kelas === k.id);
+    const daftar = q('orgs');
+    if (!daftar || !Array.isArray(data.orgs)) return;
+    data.orgs.forEach((o) => {
+      const a = [...daftar.querySelectorAll('[data-org]')].find((el) => el.dataset.org === o.id);
       if (!a) return;
-      a.querySelector('.kelas-bar__jalur span').style.width = k.persen + '%';
-      a.querySelector('.kelas-bar__angka').textContent = `${k.sudah} / ${k.total}`;
+      a.querySelector('.kelas-bar__jalur span').style.width = o.persen + '%';
+      a.querySelector('.kelas-bar__angka').textContent = `${o.sudah} / ${o.total}`;
       daftar.append(a.parentElement);
     });
   };
 
   const ringkasan = () => {
-    const r = data.kelas[0];
+    const r = Array.isArray(data.orgs) ? data.orgs[0] : null;
     const sisa = Math.max(0, data.total - data.sudah);
     const isi = [];
-    if (data.total) isi.push(sisa ? `Tinggal ${sisa} pemilih lagi yang belum mencoblos.` : 'Semua pemilih sudah mencoblos!');
-    if (r && sisa) isi.push(`Paling rendah: ${r.nama}, baru ${r.persen}%. Coba ingatkan ketua kelasnya.`);
+    if (data.total) isi.push(sisa ? `Tinggal ${sisa} pemilih BEM lagi yang belum mencoblos.` : 'Semua pemilih BEM sudah mencoblos!');
+    if (r && r.total > 0) isi.push(`Partisipasi terendah: ${r.nama}, baru ${r.persen}% (${r.sudah}/${r.total}).`);
     isi.push('Angka di halaman ini diperbarui sendiri tiap 10 detik.');
     return isi;
   };

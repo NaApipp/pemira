@@ -3,13 +3,14 @@ if (!isset($_SESSION['id_admin'])) {
    header('Location: ../');
    exit;
 }
+require_once __DIR__ . '/../../include/organisasi.php';
 
 $id  = (int)($_GET['id'] ?? 0);
-$sql = $con->prepare("SELECT id_kandidat, nama_calon, foto, visi, misi, suara, periode FROM t_kandidat WHERE id_kandidat = ?");
+$sql = $con->prepare("SELECT id_kandidat, nama_calon, foto, visi, misi, suara, periode, kandidat_for FROM t_kandidat WHERE id_kandidat = ?");
 $sql->bind_param('i', $id);
 $sql->execute();
 $sql->store_result();
-$sql->bind_result($id, $nama, $foto, $visi, $misi, $suara, $periode);
+$sql->bind_result($id, $nama, $foto, $visi, $misi, $suara, $periode, $kandidatFor);
 $sql->fetch();
 $sql->close();
 
@@ -17,6 +18,7 @@ $imgPath = '../assets/img/kandidat/' . $foto;
 if ($foto === '' || !is_file(dirname(__DIR__, 2) . '/assets/img/kandidat/' . $foto)) {
    $imgPath = '../assets/img/default.png';
 }
+$orgNama = org_info((string)$kandidatFor)['nama'] ?? strtoupper((string)$kandidatFor);
 ?>
 <div class="page-header-bar">
    <h3>Detail Kandidat</h3>
@@ -36,7 +38,11 @@ if ($foto === '' || !is_file(dirname(__DIR__, 2) . '/assets/img/kandidat/' . $fo
       <table class="table table-striped">
          <tbody>
             <tr>
-               <td width="160"><strong>No Urut / Nama</strong></td>
+               <td width="160"><strong>Organisasi</strong></td>
+               <td><span class="badge-pill badge-pill--pending"><?php echo htmlspecialchars($orgNama); ?></span></td>
+            </tr>
+            <tr>
+               <td><strong>No Urut / Nama</strong></td>
                <td><?php echo htmlspecialchars($nama); ?></td>
             </tr>
             <tr>

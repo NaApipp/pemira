@@ -4,8 +4,16 @@ if (!isset($_SESSION['id_admin'])) {
    exit;
 }
 
-$defaultPeriode  = date('Y') . '/' . (date('Y') + 1);
-$selectedPeriode = isset($_GET['periode']) && $_GET['periode'] !== '' ? $_GET['periode'] : $defaultPeriode;
+require_once __DIR__ . '/../include/organisasi.php';
+require_once __DIR__ . '/../include/masuk.php';
+
+$defaultPeriode  = periode_aktif();
+$selectedPeriode = isset($_GET['periode']) && $_GET['periode'] !== '' ? (string)$_GET['periode'] : $defaultPeriode;
+$selectedOrg     = strtolower(trim((string)($_GET['org'] ?? 'bem')));
+if (!org_valid($selectedOrg)) {
+   $selectedOrg = 'bem';
+}
+$orgInfo = org_info($selectedOrg);
 
 // Ambil daftar semua periode unik dari database + periode aktif
 $periodes = [$defaultPeriode];
@@ -18,15 +26,15 @@ if ($resPer) {
    }
 }
 
-// Ambil kandidat & suara untuk periode terpilih
+// Ambil kandidat & suara untuk organisasi dan periode terpilih
 $rows       = [];
 $totalSuara = 0;
 $topNama    = '-';
 $topSuara   = -1;
 
-$stmt = $con->prepare("SELECT id_kandidat, nama_calon, foto, suara FROM t_kandidat WHERE periode = ? ORDER BY suara DESC, id_kandidat ASC");
+$stmt = $con->prepare("SELECT id_kandidat, nama_calon, foto, suara FROM t_kandidat WHERE periode = ? AND kandidat_for = ? ORDER BY suara DESC, id_kandidat ASC");
 if ($stmt) {
-   $stmt->bind_param('s', $selectedPeriode);
+   $stmt->bind_param('ss', $selectedPeriode, $selectedOrg);
    $stmt->execute();
    $stmt->bind_result($kId, $kNama, $kFoto, $kSuara);
    while ($stmt->fetch()) {
@@ -50,19 +58,19 @@ if ($stmt) {
    $stmt->close();
 }
 
-require_once __DIR__ . '/../include/masuk.php';
-$totalPemilih = jumlah_pemilih($con, $selectedPeriode);
-$partisipasi = $totalPemilih > 0 ? min(100, round(($totalSuara / $totalPemilih) * 100, 1)) : 0;
+$totalPemilih = jumlah_pemilih($con, $selectedPeriode, $selectedOrg);
+$partisipasi  = $totalPemilih > 0 ? min(100, round(($totalSuara / $totalPemilih) * 100, 1)) : 0;
 ?>
 <div class="page-header-bar">
    <div>
-      <h3>Perolehan suara</h3>
-      <span style="color: var(--adm-text-muted); font-size: 13px;">Periode <?php echo htmlspecialchars($selectedPeriode); ?></span>
+      <h3>Perolehan suara — <?php echo htmlspecialchars($orgInfo['nama']); ?></h3>
+      <span style="color: var(--adm-text-muted); font-size: 13px;"><?php echo htmlspecialchars($orgInfo['panjang']); ?> · Periode <?php echo htmlspecialchars($selectedPeriode); ?></span>
    </div>
 
    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
       <form method="get" action="" style="display: inline-flex; gap: 6px; align-items: center;">
          <input type="hidden" name="page" value="perolehan">
+         <input type="hidden" name="org" value="<?php echo htmlspecialchars($selectedOrg); ?>">
          <select name="periode" class="form-control" onchange="this.form.submit()" aria-label="Filter periode">
             <?php foreach ($periodes as $p): ?>
                <option value="<?php echo htmlspecialchars($p); ?>" <?php if ($p === $selectedPeriode) echo 'selected'; ?>>
@@ -82,14 +90,23 @@ $partisipasi = $totalPemilih > 0 ? min(100, round(($totalSuara / $totalPemilih) 
    </div>
 </div>
 
+<div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px;">
+   <?php foreach (org_semua() as $kode => $info): ?>
+      <a href="?page=perolehan&amp;org=<?php echo urlencode($kode); ?>&amp;periode=<?php echo urlencode($selectedPeriode); ?>"
+         class="btn <?php echo $kode === $selectedOrg ? 'btn-primary' : 'btn-default'; ?>">
+         <?php echo htmlspecialchars($info['nama']); ?>
+      </a>
+   <?php endforeach; ?>
+</div>
+
 <div class="kpi-grid">
    <div class="kpi-card">
       <div class="kpi-card__top">
-         <span class="kpi-card__label">Total Suara Masuk</span>
+         <span class="kpi-card__label">Total Suara Masuk (<?php echo htmlspecialchars($orgInfo['nama']); ?>)</span>
          <span class="kpi-card__icon" style="background: rgba(21, 128, 61, 0.14); color: #15803D;"><i class="fa fa-check-square-o"></i></span>
       </div>
       <div class="kpi-value"><?php echo $totalSuara; ?></div>
-      <div class="kpi-sub">Dari <?php echo $totalPemilih; ?> pemilih terdaftar</div>
+      <div class="kpi-sub">Dari <?php echo $totalPemilih; ?> pemilih <?php echo htmlspecialchars($orgInfo['nama']); ?></div>
    </div>
 
    <div class="kpi-card">
@@ -98,7 +115,7 @@ $partisipasi = $totalPemilih > 0 ? min(100, round(($totalSuara / $totalPemilih) 
          <span class="kpi-card__icon" style="background: rgba(37, 99, 235, 0.14); color: #2563EB;"><i class="fa fa-percent"></i></span>
       </div>
       <div class="kpi-value"><?php echo $partisipasi; ?>%</div>
-      <div class="kpi-sub">Rasio suara masuk</div>
+      <div class="kpi-sub">Rasio suara masuk <?php echo htmlspecialchars($orgInfo['nama']); ?></div>
    </div>
 
    <div class="kpi-card">
@@ -159,6 +176,6 @@ $partisipasi = $totalPemilih > 0 ? min(100, round(($totalSuara / $totalPemilih) 
 <?php else: ?>
 <div class="alert alert-warning" style="text-align:center; padding:28px;">
    <img class="kosong" src="../assets/img/maskot/avatar.webp" alt="">
-   Belum ada data kandidat untuk periode <strong><?php echo htmlspecialchars($selectedPeriode); ?></strong>.
+   Belum ada data kandidat <strong><?php echo htmlspecialchars($orgInfo['nama']); ?></strong> untuk periode <strong><?php echo htmlspecialchars($selectedPeriode); ?></strong>.
 </div>
 <?php endif; ?>
