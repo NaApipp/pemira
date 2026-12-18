@@ -156,7 +156,7 @@ $queryBase = '?page=user'
             <th>NIM</th>
             <th>Nama Mahasiswa</th>
             <th>Fakultas / HIMA</th>
-            <th style="text-align:center;">JK</th>
+            <!-- <th style="text-align:center;">JK</th> -->
             <th>Status Mencoblos (<?php echo htmlspecialchars($periode); ?>)</th>
             <th style="text-align:right;">Opsi</th>
          </tr>
@@ -171,7 +171,7 @@ $queryBase = '?page=user'
                <td><code><?php echo htmlspecialchars($u['id']); ?></code></td>
                <td><strong><?php echo htmlspecialchars($u['nama']); ?></strong></td>
                <td><?php echo htmlspecialchars(label_fakultas($u['fakultas'])); ?></td>
-               <td style="text-align:center;"><?php echo $u['jk'] === 'L' ? 'L' : 'P'; ?></td>
+               <!-- <td style="text-align:center;"><?php echo $u['jk'] === 'L' ? 'L' : 'P'; ?></td> -->
                <td>
                   <?php if ($u['pemilih'] !== 'Y'): ?>
                      <span class="badge-pill badge-pill--muted">Non-aktif</span>
