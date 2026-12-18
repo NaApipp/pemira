@@ -51,6 +51,7 @@ Aplikasi pemungutan suara mahasiswa berbasis **PHP Native** dan **MySQL/MariaDB 
 
 Dokumentasi teknis terperinci tersedia di direktori [`documentation/`](documentation/README.md):
 
+- [Universal Documentation](https://docs.google.com/document/d/1x7DIxo4z6OG7k1Ryj1-gxaLixeUEBU-EVl3UNLR20kY/edit?usp=drivesdk)
 - [Indeks Dokumentasi](documentation/README.md)
 - [01 — System Architecture & Routing](documentation/01-architecture.md)
 - [02 — Database Schema & Migrations](documentation/02-database-schema.md)
