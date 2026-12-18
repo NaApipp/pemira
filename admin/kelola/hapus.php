@@ -50,10 +50,16 @@ if (!$targetAda) {
    pindah('../dashboard.php?page=admin');
 }
 
-$del = $con->prepare("DELETE FROM t_admin WHERE id_admin = ?");
-$del->bind_param('i', $targetId);
-$del->execute();
-$del->close();
+try {
+   $del = $con->prepare("DELETE FROM t_admin WHERE id_admin = ?");
+   $del->bind_param('i', $targetId);
+   $del->execute();
+   $del->close();
+} catch (Throwable $e) {
+   error_log('Hapus admin gagal: ' . $e->getMessage());
+   pesan('gagal', 'Gagal menghapus akun admin.');
+   pindah('../dashboard.php?page=admin');
+}
 
 pesan('sukses', "Admin $targetNama ($targetUser) sudah dihapus.");
 pindah('../dashboard.php?page=admin');

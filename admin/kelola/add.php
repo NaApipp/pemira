@@ -1,5 +1,5 @@
 <?php
-if (!isset($_SESSION['id_admin'])) {
+if (!defined('BASEPATH') || !isset($_SESSION['id_admin'])) {
    header('Location: ../');
    exit;
 }

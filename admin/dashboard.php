@@ -162,7 +162,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !csrf_cocok()) {
                       include('./perolehan.php');
                       break;
                     case 'admin':
-                      include('./kelola/index.php');
+                      $kelolaFile = __DIR__ . '/kelola/index.php';
+                      if (!is_file($kelolaFile) || filesize($kelolaFile) === 0) {
+                        echo '<div class="alert alert-danger" role="alert">File modul kelola admin belum terunggah di server.</div>';
+                      } else {
+                        include $kelolaFile;
+                      }
                       break;
                     case 'edit_profil':
                       include('./edit.php');

@@ -66,13 +66,21 @@ if ($sudahAda) {
 }
 
 $hashBaru = password_hash($passBaru, PASSWORD_BCRYPT);
-$ins = $con->prepare("INSERT INTO t_admin (username, fullname, password) VALUES (?, ?, ?)");
-$ins->bind_param('sss', $username, $fullname, $hashBaru);
-if (!$ins->execute()) {
+try {
+   $ins = $con->prepare("INSERT INTO t_admin (username, fullname, password) VALUES (?, ?, ?)");
+   if (!$ins) {
+      $gagal('Gagal menyiapkan penyimpanan admin baru.');
+   }
+   $ins->bind_param('sss', $username, $fullname, $hashBaru);
+   if (!$ins->execute()) {
+      $ins->close();
+      $gagal('Gagal menambahkan admin baru.');
+   }
    $ins->close();
+} catch (Throwable $e) {
+   error_log('Tambah admin gagal: ' . $e->getMessage());
    $gagal('Gagal menambahkan admin baru.');
 }
-$ins->close();
 
 pesan('sukses', "Admin $fullname ($username) berhasil ditambahkan.");
 pindah('../dashboard.php?page=admin');

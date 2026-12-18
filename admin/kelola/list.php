@@ -1,16 +1,20 @@
 <?php
-if (!isset($_SESSION['id_admin'])) {
+if (!defined('BASEPATH') || !isset($_SESSION['id_admin'])) {
    header('Location: ../');
    exit;
 }
 
 $admins = [];
-$res = $con->query("SELECT id_admin, username, fullname FROM t_admin ORDER BY id_admin ASC");
-if ($res) {
-   while ($r = $res->fetch_assoc()) {
-      $admins[] = $r;
+try {
+   $res = @$con->query("SELECT id_admin, username, fullname FROM t_admin ORDER BY id_admin ASC");
+   if ($res instanceof mysqli_result) {
+      while ($r = $res->fetch_assoc()) {
+         $admins[] = $r;
+      }
+      $res->free();
    }
-   $res->free();
+} catch (Throwable $e) {
+   $admins = [];
 }
 $idAktif = (int)$_SESSION['id_admin'];
 ?>
