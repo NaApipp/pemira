@@ -29,7 +29,7 @@
          <form action="<?php echo e(org_url($org)); ?>" method="post" class="masuk masuk--tunggal" data-loading-form>
             <div class="masuk__isian">
                <label for="nim-input">NIM</label>
-               <input id="nim-input" type="text" name="nis"  maxlength="25"
+               <input id="nim-input" type="text" name="nis" title="Masukkan NIM Kamu"  maxlength="25"
                   placeholder="Contoh: A21010045" value="<?php echo e($lastNis); ?>" autocomplete="off" required
                   <?php if ($alert !== null) echo 'aria-invalid="true"'; ?>>
             </div>
