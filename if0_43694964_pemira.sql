@@ -54,7 +54,7 @@ CREATE TABLE `t_kandidat` (
   `misi` varchar(255) NOT NULL,
   `suara` smallint(4) NOT NULL DEFAULT 0,
   `periode` varchar(9) NOT NULL,
-  `kandidat_for` enum('bem','himatek','himadf','himasif') NOT NULL
+  `kandidat_for` enum('bem','himatek','himadef','himasif') NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 
 --
@@ -101,7 +101,7 @@ CREATE TABLE `t_pemilih` (
   `waktu_hima` datetime DEFAULT NULL,
   `pilihan_bem` varchar(255) CHARACTER SET ascii COLLATE ascii_general_ci DEFAULT NULL,
   `pilihan_hima` varchar(255) CHARACTER SET ascii COLLATE ascii_general_ci DEFAULT NULL,
-  `hima_org` enum('himasif','himatek','himadf') DEFAULT NULL
+  `hima_org` enum('himasif','himatek','himadef') DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
@@ -155,7 +155,7 @@ CREATE TABLE `t_reset` (
   `id_reset` int(10) UNSIGNED NOT NULL,
   `nis` varchar(25) NOT NULL,
   `periode` varchar(9) NOT NULL,
-  `kandidat_for` enum('bem','himatek','himadf','himasif') NOT NULL DEFAULT 'bem',
+  `kandidat_for` enum('bem','himatek','himadef','himasif') NOT NULL DEFAULT 'bem',
   `waktu_memilih` datetime DEFAULT NULL,
   `waktu_reset` datetime NOT NULL,
   `alasan` varchar(255) NOT NULL,
