@@ -4,10 +4,10 @@ defined('BASEPATH') or die("No access direct allowed");
 date_default_timezone_set('Asia/Jakarta');
 
 // Prod
-$host = 'sql312.infinityfree.com';
-$user = 'if0_43694964';
-$pass = 'XvdU33s0p3m5tyA';
-$db   = 'if0_43694964_pemira';
+$host = 'sql205.infinityfree.com';
+$user = 'if0_43734265';
+$pass = 'HuIiZ8Pcnln';
+$db   = 'if0_43734265_pemira';
 
 // Local
 // $host = 'localhost';
