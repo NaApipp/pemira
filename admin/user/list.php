@@ -130,7 +130,7 @@ $queryBase = '?page=user'
 </div>
 
 <?php if ($belumMap > 0): ?>
-   <div class="alert alert-warning" role="status"><?php echo $belumMap; ?> pemilih aktif memiliki isi kolom fakultas yang belum cocok dengan HIMASIF, HIMATEK, atau himadef (hanya bisa memilih BEM sampai fakultasnya disesuaikan).</div>
+   <div class="alert alert-warning" role="status"><?php echo $belumMap; ?> pemilih aktif memiliki isi kolom fakultas yang belum cocok dengan HIMASIF, HIMATEK, atau HIMADEF (hanya bisa memilih BEM sampai fakultasnya disesuaikan).</div>
 <?php endif; ?>
 
 <form method="get" action="" class="row" style="margin-bottom: 18px;">

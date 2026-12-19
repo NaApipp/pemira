@@ -38,9 +38,9 @@ const DAFTAR_ORGANISASI = [
    ],
    'himadef' => [
       'kode'      => 'himadef',
-      'nama'      => 'himadef',
+      'nama'      => 'HIMADEF',
       'panjang'   => 'Himpunan Mahasiswa Desain Furnitur',
-      'jabatan'   => 'Ketua himadef',
+      'jabatan'   => 'Ketua HIMADEF',
       'jenis'     => 'hima',
       'deskripsi' => 'Khusus mahasiswa jurusan Desain Furnitur.',
       'warna'     => '#5A1EB2',

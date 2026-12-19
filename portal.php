@@ -77,7 +77,7 @@ try {
                'Setiap mahasiswa memilih di 2 bilik: BEM dan HIMA jurusannya.',
                'Mahasiswa Teknik memilih di BEM dan HIMATEK.',
                'Mahasiswa Sistem Informasi memilih di BEM dan HIMASIF.',
-               'Mahasiswa Desain Furnitur memilih di BEM dan himadef.',
+               'Mahasiswa Desain Furnitur memilih di BEM dan HIMADEF.',
             ]); ?>
          </div>
       </div>
