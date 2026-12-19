@@ -26,14 +26,31 @@ function simpan_foto(array $foto): string {
 }
 
 function folder_foto(): string {
-   return dirname(__DIR__, 2) . '/assets/img/kandidat/';
+   $folder = dirname(__DIR__, 2) . '/assets/img/kandidat/';
+   if (!is_dir($folder)) {
+      @mkdir($folder, 0755, true);
+   }
+   if (!is_dir($folder)) {
+      throw new RuntimeException('Folder foto kandidat tidak ada di server.');
+   }
+   if (!is_writable($folder)) {
+      throw new RuntimeException('Folder foto kandidat tidak bisa ditulis server. Periksa permission folder assets/img/kandidat/.');
+   }
+   return $folder;
 }
 
 /** basename() menjaga supaya penghapusan tidak pernah keluar dari folder foto. */
 function hapus_foto(?string $nama): void {
-   $file = folder_foto() . basename((string)$nama);
-   if ($nama !== null && $nama !== '' && is_file($file)) {
-      @unlink($file);
+   if ($nama === null || $nama === '') {
+      return;
+   }
+   try {
+      $file = folder_foto() . basename((string)$nama);
+      if (is_file($file)) {
+         @unlink($file);
+      }
+   } catch (Throwable $e) {
+      error_log('Hapus foto kandidat gagal: ' . $e->getMessage());
    }
 }
 
@@ -44,7 +61,8 @@ function baca_isian_kandidat(): array {
       if ($isi[$k] === '') {
          throw new RuntimeException('Nama, visi, dan misi wajib diisi.');
       }
-      if (mb_strlen($isi[$k]) > $maks) {
+      $panjang = function_exists('mb_strlen') ? mb_strlen($isi[$k]) : strlen($isi[$k]);
+      if ($panjang > $maks) {
          throw new RuntimeException(ucfirst($k) . " paling panjang $maks karakter.");
       }
    }

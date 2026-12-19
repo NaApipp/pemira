@@ -7,15 +7,15 @@ if (!isset($_SESSION['id_admin'])) {
 if (isset($_GET['action'])) {
    switch ($_GET['action']) {
       case 'tambah':
-         include('./kandidat/add.php');
+         include __DIR__ . '/add.php';
          break;
 
       case 'edit':
-         include('./kandidat/edit.php');
+         include __DIR__ . '/edit.php';
          break;
 
       case 'view':
-         include('./kandidat/view.php');
+         include __DIR__ . '/view.php';
          break;
 
       case 'hapus':
@@ -50,10 +50,10 @@ if (isset($_GET['action'])) {
          break;
 
       default:
-         include('./kandidat/list.php');
+         include __DIR__ . '/list.php';
          break;
    }
 } else {
-   include('./kandidat/list.php');
+   include __DIR__ . '/list.php';
 }
 ?>

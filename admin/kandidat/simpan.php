@@ -19,13 +19,24 @@ try {
    $periode = periode_aktif();
 
    $sql = $con->prepare("INSERT INTO t_kandidat (nama_calon, foto, visi, misi, periode, kandidat_for) VALUES (?, ?, ?, ?, ?, ?)");
+   if (!$sql) {
+      throw new RuntimeException('Database kandidat belum siap untuk menyimpan organisasi kandidat.');
+   }
    $sql->bind_param('ssssss', $isi['nama'], $foto, $isi['visi'], $isi['misi'], $periode, $kandidatFor);
-   $sql->execute();
+   if (!$sql->execute()) {
+      throw new RuntimeException('Database kandidat menolak penyimpanan.');
+   }
+   $sql->close();
 } catch (Throwable $err) {
    hapus_foto($foto);
    error_log('Tambah kandidat gagal: ' . $err->getMessage());
    $_SESSION['isian'] = array_intersect_key($_POST, ['nama' => 1, 'visi' => 1, 'misi' => 1, 'kandidat_for' => 1]);
-   pesan('gagal', get_class($err) === 'RuntimeException' ? $err->getMessage() : 'Kandidat gagal disimpan.');
+   $pesan = get_class($err) === 'RuntimeException' ? $err->getMessage() : 'Kandidat gagal disimpan.';
+   $detail = strtolower($err->getMessage());
+   if (strpos($detail, 'kandidat_for') !== false || strpos($detail, 'unknown column') !== false) {
+      $pesan = 'Skema database production belum mendukung organisasi kandidat. Jalankan migrasi multi-organisasi lalu coba lagi.';
+   }
+   pesan('gagal', $pesan);
    pindah('../dashboard.php?page=kandidat&action=tambah');
 }
 
