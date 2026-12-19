@@ -4,7 +4,7 @@ if (!isset($_SESSION['id_admin'])) {
    exit;
 }
 
-require('../include/connection.php');
+require_once __DIR__ . '/../../include/connection.php';
 require_once __DIR__ . '/../../include/organisasi.php';
 require_once __DIR__ . '/../../include/suara.php';
 
@@ -48,7 +48,11 @@ $cntSql    = "SELECT COUNT(*) FROM t_user u" . $whereSql;
 $cntStmt   = $con->prepare($cntSql);
 if ($cntStmt) {
    if ($types !== '') {
-      $cntStmt->bind_param($types, ...$params);
+      $bindParams = [&$types];
+      foreach (array_keys($params) as $index) {
+         $bindParams[] = &$params[$index];
+      }
+      $cntStmt->bind_param(...$bindParams);
    }
    $cntStmt->execute();
    $cntStmt->bind_result($totalRows);
@@ -71,7 +75,11 @@ $users    = [];
 if ($listStmt) {
    $fullTypes  = 's' . $types . 'ii';
    $fullParams = array_merge([$periode], $params, [$start, $limit]);
-   $listStmt->bind_param($fullTypes, ...$fullParams);
+   $bindParams = [&$fullTypes];
+   foreach (array_keys($fullParams) as $index) {
+      $bindParams[] = &$fullParams[$index];
+   }
+   $listStmt->bind_param(...$bindParams);
    $listStmt->execute();
    $listStmt->bind_result($uId, $uNama, $uFakultas, $uJk, $uPemilih, $uVotedBem, $uWaktuBem, $uVotedHima, $uWaktuHima, $uHimaOrg, $uWaktu);
    while ($listStmt->fetch()) {

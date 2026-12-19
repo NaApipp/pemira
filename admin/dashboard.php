@@ -153,13 +153,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !csrf_cocok()) {
                 try {
                   switch ($currentPage) {
                     case 'user':
-                      include('./user/index.php');
+                      include __DIR__ . '/user/index.php';
                       break;
                     case 'kandidat':
-                      include('./kandidat/index.php');
+                      include __DIR__ . '/kandidat/index.php';
                       break;
                     case 'perolehan':
-                      include('./perolehan.php');
+                      include __DIR__ . '/perolehan.php';
                       break;
                     case 'admin':
                       $kelolaFile = __DIR__ . '/kelola/index.php';
@@ -170,10 +170,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !csrf_cocok()) {
                       }
                       break;
                     case 'edit_profil':
-                      include('./edit.php');
+                      include __DIR__ . '/edit.php';
                       break;
                     case 'change_password':
-                      include('./pass.php');
+                      include __DIR__ . '/pass.php';
                       break;
                     case 'logout':
                       unset($_SESSION['id_admin'], $_SESSION['user'], $_SESSION['csrf_admin'], $_SESSION['sandi_lemah']);
@@ -181,7 +181,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !csrf_cocok()) {
                       header('Location: ./');
                       exit;
                     default:
-                      include('./welcome.php');
+                      include __DIR__ . '/welcome.php';
                       break;
                   }
                 } catch (Throwable $err) {
