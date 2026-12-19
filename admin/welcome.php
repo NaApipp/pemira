@@ -7,7 +7,17 @@ if (!isset($_SESSION['id_admin'])) {
 require_once __DIR__ . '/partisipasi.php';
 
 $periode = periode_aktif();
-$data    = ambil_partisipasi($con, $periode);
+$data = [
+   'total' => 0,
+   'sudah' => 0,
+   'persen' => 0,
+   'orgs' => [],
+];
+try {
+   $data = ambil_partisipasi($con, $periode);
+} catch (Throwable $e) {
+   error_log('Dashboard monitoring error: ' . $e->getMessage());
+}
 
 $totalKandidat = 0;
 try {

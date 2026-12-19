@@ -74,7 +74,8 @@ function periode_aktif(): string {
  * Mendukung kode langsung ('himatek') maupun nama fakultas/prodi ('Fakultas Teknik', 'Teknik', dll.).
  */
 function petakan_fakultas_ke_hima(?string $fakultas): ?string {
-   $norm = mb_strtolower(trim((string)$fakultas));
+   $fakultas = trim((string)$fakultas);
+   $norm = function_exists('mb_strtolower') ? mb_strtolower($fakultas) : strtolower($fakultas);
    if ($norm === '') {
       return null;
    }
