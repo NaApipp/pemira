@@ -1,15 +1,15 @@
 # Pemira Polifurneka — Technical Documentation
 
-Dokumentasi teknis resmi untuk aplikasi **Pemira Polifurneka**, platform e-voting multi-organisasi berbasis **PHP Native** dan **MySQL/MariaDB (InnoDB)** yang mendukung pemilihan serentak untuk **BEM**, **HIMASIF**, **HIMATEK**, dan **HIMADF**.
+Dokumentasi teknis resmi untuk aplikasi **Pemira Polifurneka**, platform e-voting multi-organisasi berbasis **PHP Native** dan **MySQL/MariaDB (InnoDB)** yang mendukung pemilihan serentak untuk **BEM**, **HIMASIF**, **HIMATEK**, dan **himadef**.
 
 ---
 
 ## Ringkasan Eksekutif
 
-Aplikasi ini memisahkan setiap organisasi ke dalam area URL independen (`/bem`, `/himasif`, `/himatek`, `/himadf`) serta menyediakan meja panitia terpusat di `/admin/`. Setiap mahasiswa aktif yang terdaftar di Daftar Pemilih Tetap (`t_user`) memiliki hak suara maksimal **2 kali per periode**:
+Aplikasi ini memisahkan setiap organisasi ke dalam area URL independen (`/bem`, `/himasif`, `/himatek`, `/himadef`) serta menyediakan meja panitia terpusat di `/admin/`. Setiap mahasiswa aktif yang terdaftar di Daftar Pemilih Tetap (`t_user`) memiliki hak suara maksimal **2 kali per periode**:
 
 - **1 suara** pada pemilihan **BEM** (`/bem`).
-- **1 suara** pada pemilihan **HIMA** (`/himasif`, `/himatek`, atau `/himadf`) sesuai pemetaan kolom `fakultas`.
+- **1 suara** pada pemilihan **HIMA** (`/himasif`, `/himatek`, atau `/himadef`) sesuai pemetaan kolom `fakultas`.
 
 Seluruh suara dicatat secara **atomik** (transaksi InnoDB dengan row locking), dijamin **unik per slot** melalui `UNIQUE KEY satu_suara (nis, periode)`, serta **terenkripsi AES-256-GCM** sehingga pilihan pemilih tidak ditampilkan kepada panitia maupun publik dan hanya dibuka ketika proses reset suara oleh panitia.
 

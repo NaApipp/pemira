@@ -6,7 +6,7 @@ Dokumen ini memandu proses instalasi lokal, konfigurasi database, deployment oto
 
 ## 1. Prasyarat Lingkungan
 
-- **Web Server**: Apache HTTP Server dengan `mod_rewrite` aktif (disarankan `AllowOverride All`, namun folder stub `bem/`, `himasif/`, `himatek/`, `himadf/` tetap menjaga kompatibilitas jika `AllowOverride None`).
+- **Web Server**: Apache HTTP Server dengan `mod_rewrite` aktif (disarankan `AllowOverride All`, namun folder stub `bem/`, `himasif/`, `himatek/`, `himadef/` tetap menjaga kompatibilitas jika `AllowOverride None`).
 - **PHP**: Disarankan **PHP 8.1 – 8.4** (kompatibel mulai PHP 7.4+) dengan ekstensi:
   - `mysqli`
   - `openssl` (wajib untuk AES-256-GCM di `include/suara.php`)
@@ -38,7 +38,7 @@ Dokumen ini memandu proses instalasi lokal, konfigurasi database, deployment oto
    > **Perhatian:** Jangan meng-commit kredensial lokal ke branch `master` jika branch tersebut terhubung ke auto-deploy production.
 5. **Akses aplikasi**:
    - Portal pemilih: `http://localhost/pemira/`
-   - Bilik BEM / HIMA: `http://localhost/pemira/bem/`, `/himasif/`, `/himatek/`, `/himadf/`
+   - Bilik BEM / HIMA: `http://localhost/pemira/bem/`, `/himasif/`, `/himatek/`, `/himadef/`
    - Meja Panitia: `http://localhost/pemira/admin/`
 
 ---
@@ -64,8 +64,8 @@ Target direktori server adalah `/htdocs/`. Pastikan `include/connection.php` di 
 2. **Cadangkan `include/kunci-suara.php`** di tempat aman (offline).
 3. **Tambahkan akun admin panitia** tambahan bila diperlukan melalui menu **Admin** (`?page=admin`).
 4. **Import / verifikasi DPT** melalui menu **Pemilih → Import CSV** (`?page=user&action=import`):
-   - Pastikan tidak ada peringatan pemilih aktif yang kolom `fakultas`-nya belum dipetakan ke `himasif`, `himatek`, atau `himadf`.
-5. **Input kandidat lengkap untuk keempat organisasi** (`BEM`, `HIMASIF`, `HIMATEK`, `HIMADF`) di menu **Kandidat**.
+   - Pastikan tidak ada peringatan pemilih aktif yang kolom `fakultas`-nya belum dipetakan ke `himasif`, `himatek`, atau `himadef`.
+5. **Input kandidat lengkap untuk keempat organisasi** (`BEM`, `HIMASIF`, `HIMATEK`, `himadef`) di menu **Kandidat**.
 6. **Uji end-to-end dengan 1 NIM uji coba**:
    - Masuk ke `/bem` → pilih kandidat → cek tombol **Lanjut pilih \<HIMA\>** → pilih kandidat di HIMA miliknya → coba masuk ke HIMA lain (harus ditolak) → cek rekap di **Perolehan suara** → lakukan **Reset pilihan** pada NIM uji coba atau hapus data uji sebelum pemilihan dibuka.
 
@@ -75,8 +75,8 @@ Target direktori server adalah `/htdocs/`. Pastikan `include/connection.php` di 
 
 | Gejala | Penyebab Umum | Solusi |
 |---|---|---|
-| `403 Forbidden` saat membuka `/bem`, `/himasif`, `/himatek`, `/himadf` | Direktori fisik organisasi kosong dan `AllowOverride None` menonaktifkan `.htaccess` | Pastikan seluruh stub `index.php` di dalam folder `bem/`, `himasif/`, `himatek/`, `himadf/` dan subfoldernya sudah terunggah. |
+| `403 Forbidden` saat membuka `/bem`, `/himasif`, `/himatek`, `/himadef` | Direktori fisik organisasi kosong dan `AllowOverride None` menonaktifkan `.htaccess` | Pastikan seluruh stub `index.php` di dalam folder `bem/`, `himasif/`, `himatek/`, `himadef/` dan subfoldernya sudah terunggah. |
 | Halaman **Pantauan** atau **Perolehan suara** blank di production | Ketidakcocokan kolom database lama (`t_pemilih.pilihan_bem` / `hima_org`) atau error PHP dengan `display_errors=Off` | Pastikan `include/skema.php`, `include/masuk.php`, `admin/partisipasi.php`, `admin/welcome.php`, dan `admin/perolehan.php` versi terbaru sudah terdeploy, atau jalankan query sinkronisasi dari `if0_43694964_pemira.sql`. |
-| Pemilih ditolak di link HIMA miliknya | Isi kolom `t_user.fakultas` tidak cocok dengan aturan pemetaan | Ubah kolom `fakultas` pemilih ke `himasif`, `himatek`, `himadf`, atau nama fakultas standar (mis. `Teknik`, `Sistem Informasi`, `Desain Furnitur`). |
+| Pemilih ditolak di link HIMA miliknya | Isi kolom `t_user.fakultas` tidak cocok dengan aturan pemetaan | Ubah kolom `fakultas` pemilih ke `himasif`, `himatek`, `himadef`, atau nama fakultas standar (mis. `Teknik`, `Sistem Informasi`, `Desain Furnitur`). |
 | Gagal reset pilihan (`Pilihan tidak bisa dibuka...`) | `include/kunci-suara.php` berbeda atau hilang dibanding saat suara masuk | Pulihkan file `include/kunci-suara.php` asli dari server tempat suara tersebut direkam. |
 | Menu admin selain Ganti Password tidak bisa dibuka | Admin login memakai password di bawah 8 karakter (terdeteksi `sandi_lemah`) | Ganti password akun admin tersebut melalui halaman `?page=change_password` minimal 8 karakter. |

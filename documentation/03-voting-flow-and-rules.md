@@ -8,14 +8,14 @@ Dokumen ini menjelaskan aturan hak pilih, pemetaan organisasi berdasarkan fakult
 
 Setiap mahasiswa aktif (`t_user.pemilih = 'Y'`) berhak memilih **maksimal 2 kali** dalam satu periode akademik (`YYYY/YYYY+1`, dihitung oleh `periode_aktif()`):
 1. **1 kali** di area **BEM** (`/bem`).
-2. **1 kali** di area **HIMA** (`/himasif`, `/himatek`, atau `/himadf`) sesuai nilai kolom `t_user.fakultas`.
+2. **1 kali** di area **HIMA** (`/himasif`, `/himatek`, atau `/himadef`) sesuai nilai kolom `t_user.fakultas`.
 
 | Kode | Nama | URL Voting | Hak Pilih |
 |---|---|---|---|
 | `bem` | Badan Eksekutif Mahasiswa | `/bem` | Seluruh mahasiswa aktif di `t_user` |
 | `himasif` | Himpunan Mahasiswa Sistem Informasi | `/himasif` | Mahasiswa aktif dengan `fakultas` terpetakan ke `himasif` |
 | `himatek` | Himpunan Mahasiswa Teknik | `/himatek` | Mahasiswa aktif dengan `fakultas` terpetakan ke `himatek` |
-| `himadf` | Himpunan Mahasiswa Desain Furnitur | `/himadf` | Mahasiswa aktif dengan `fakultas` terpetakan ke `himadf` |
+| `himadef` | Himpunan Mahasiswa Desain Furnitur | `/himadef` | Mahasiswa aktif dengan `fakultas` terpetakan ke `himadef` |
 
 ---
 
@@ -27,7 +27,7 @@ Fungsi `petakan_fakultas_ke_hima(?string $fakultas)` di `include/organisasi.php`
 |---|---|
 | `himatek`, atau mengandung kata `himatek` / `teknik` (mis. `Fakultas Teknik`) | `himatek` |
 | `himasif`, atau mengandung `himasif` / `sistem informasi`, atau persis `sif` / `si` | `himasif` |
-| `himadf`, atau mengandung `himadf` / `desain` / `furnitur`, atau persis `df` | `himadf` |
+| `himadef`, atau mengandung `himadef` / `desain` / `furnitur`, atau persis `df` | `himadef` |
 | Selain di atas / kosong | `null` (hanya berhak memilih di `/bem`) |
 
 Pemeriksaan akses dilakukan lewat `user_boleh_org($fakultas, $org)`:
@@ -81,7 +81,7 @@ sequenceDiagram
 ## 4. Detail Perilaku Halaman Pemilih
 
 1. **Portal (`/`) — `portal.php`**:
-   - Menampilkan kartu ringkasan jumlah kandidat dan progres suara masuk untuk keempat organisasi (`/bem`, `/himasif`, `/himatek`, `/himadf`) serta tautan ke `/admin/`.
+   - Menampilkan kartu ringkasan jumlah kandidat dan progres suara masuk untuk keempat organisasi (`/bem`, `/himasif`, `/himatek`, `/himadef`) serta tautan ke `/admin/`.
 2. **Halaman Masuk Organisasi (`/<org>`) — `index.php` + `form.php`**:
    - Setiap akses `GET` ke `/<org>` membersihkan `$_SESSION['pemilih'][$org]` sehingga pengunjung selalu memulai dari pengisian NIM.
    - Sesi dipisahkan per kunci `$org` (`$_SESSION['pemilih']['bem']`, `$_SESSION['pemilih']['himatek']`, dll.), sehingga login di satu organisasi tidak mengganggu organisasi lain.

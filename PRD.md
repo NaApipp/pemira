@@ -1,7 +1,7 @@
 # PRD: Web Pemira (Pemilihan Ketua)
 
 ## 1. Ringkasan
-Satu aplikasi web untuk memilih ketua BEM, HIMASIF, HIMADF, dan HIMATEK. Tiap organisasi punya area voting sendiri yang dibedakan lewat path URL.
+Satu aplikasi web untuk memilih ketua BEM, HIMASIF, himadef, dan HIMATEK. Tiap organisasi punya area voting sendiri yang dibedakan lewat path URL.
 
 ## 2. Batasan Teknis (WAJIB)
 - Hosting: InfinityFree.
@@ -16,7 +16,7 @@ Satu aplikasi web untuk memilih ketua BEM, HIMASIF, HIMADF, dan HIMATEK. Tiap or
 |---|---|---|
 | `bem` | pemira.com/bem | Semua mahasiswa di DPT |
 | `himasif` | pemira.com/himasif | DPT dengan `hima = himasif` |
-| `himadf` | pemira.com/himadf | DPT dengan `hima = himadf` |
+| `himadef` | pemira.com/himadef | DPT dengan `hima = himadef` |
 | `himatek` | pemira.com/himatek | DPT dengan `hima = himatek` |
 
 - Setiap mahasiswa memilih maksimal 2 kali: 1 kali di BEM dan 1 kali di Hima miliknya.

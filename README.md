@@ -1,6 +1,6 @@
 # Pemira Polifurneka
 
-Aplikasi pemungutan suara mahasiswa berbasis **PHP Native** dan **MySQL/MariaDB (InnoDB)** yang dirancang untuk menyelenggarakan Pemilihan Raya **4 organisasi sekaligus** (**BEM**, **HIMASIF**, **HIMATEK**, dan **HIMADF**) dalam satu aplikasi terintegrasi.
+Aplikasi pemungutan suara mahasiswa berbasis **PHP Native** dan **MySQL/MariaDB (InnoDB)** yang dirancang untuk menyelenggarakan Pemilihan Raya **4 organisasi sekaligus** (**BEM**, **HIMASIF**, **HIMATEK**, dan **himadef**) dalam satu aplikasi terintegrasi.
 
 ---
 
@@ -9,7 +9,7 @@ Aplikasi pemungutan suara mahasiswa berbasis **PHP Native** dan **MySQL/MariaDB 
 - **Portal & Routing Multi-Organisasi**:
   - `/` — Halaman portal utama berisi ringkasan & tautan ke seluruh bilik suara.
   - `/bem` — Bilik suara BEM (untuk seluruh mahasiswa aktif di DPT).
-  - `/himasif`, `/himatek`, `/himadf` — Bilik suara HIMA khusus mahasiswa sesuai jurusan/fakultasnya.
+  - `/himasif`, `/himatek`, `/himadef` — Bilik suara HIMA khusus mahasiswa sesuai jurusan/fakultasnya.
   - `/admin` — Dashboard panitia terpusat.
 - **2 Hak Suara Terisolasi per NIM**: Setiap mahasiswa aktif berhak memilih **1x di BEM** dan **1x di HIMA** miliknya, dengan validasi otomatis berdasarkan kolom `t_user.fakultas`.
 - **Transaksi Atomik & Anti-Double Vote**: Menggunakan `UNIQUE KEY satu_suara (nis, periode)`, penguncian baris `FOR UPDATE`, serta validasi ulang kesesuaian `kandidat_for` saat submit.
@@ -30,7 +30,7 @@ Aplikasi pemungutan suara mahasiswa berbasis **PHP Native** dan **MySQL/MariaDB 
 | **BEM** | `/bem` | Semua mahasiswa aktif (`pemilih = 'Y'`) |
 | **HIMASIF** | `/himasif` | Mahasiswa aktif jurusan/fakultas Sistem Informasi (`himasif`) |
 | **HIMATEK** | `/himatek` | Mahasiswa aktif jurusan/fakultas Teknik (`himatek`) |
-| **HIMADF** | `/himadf` | Mahasiswa aktif jurusan/fakultas Desain Furnitur (`himadf`) |
+| **himadef** | `/himadef` | Mahasiswa aktif jurusan/fakultas Desain Furnitur (`himadef`) |
 | **Panitia** | `/admin/` | Akun admin terdaftar di `t_admin` |
 
 ---

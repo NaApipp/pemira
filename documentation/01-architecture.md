@@ -14,7 +14,7 @@ flowchart TB
 
     subgraph Routing["Entry Points & Routing"]
         Root["/ (portal.php)"]
-        OrgURL["/bem, /himasif, /himatek, /himadf"]
+        OrgURL["/bem, /himasif, /himatek, /himadef"]
         AdminURL["/admin/ (admin/index.php, dashboard.php)"]
     end
 
@@ -56,7 +56,7 @@ pemira/
 ├── logout.php                    # Keluar dari sesi bilik suara organisasi
 ├── if0_43694964_pemira.sql       # Skema & dump database produksi terbaru
 ├── pemira.sql                    # Skema SQL historis awal
-├── bem/, himasif/, himatek/, himadf/
+├── bem/, himasif/, himatek/, himadef/
 │   ├── index.php                 # Stub entry point -> /index.php?org=<kode>
 │   ├── vote/index.php            # Stub -> /vote.php?org=<kode>
 │   ├── detail/index.php          # Stub -> /detail.php?org=<kode>
@@ -106,13 +106,13 @@ Aplikasi melayani 5 jalur utama:
 | `/bem/` | Bilik BEM | `bem/index.php` atau rewrite rule ke `index.php?org=bem` |
 | `/himasif/` | Bilik HIMASIF | `himasif/index.php` atau rewrite rule ke `index.php?org=himasif` |
 | `/himatek/` | Bilik HIMATEK | `himatek/index.php` atau rewrite rule ke `index.php?org=himatek` |
-| `/himadf/` | Bilik HIMADF | `himadf/index.php` atau rewrite rule ke `index.php?org=himadf` |
+| `/himadef/` | Bilik himadef | `himadef/index.php` atau rewrite rule ke `index.php?org=himadef` |
 | `/admin/` | Meja Panitia | Direktori fisik `admin/` |
 
 ### Mengapa Menggunakan Kombinasi `.htaccess` dan Folder Stub?
 
 1. **Rewrite `.htaccess`**: Pada server produksi atau virtual host dengan `AllowOverride All`, rule di `.htaccess` memetakan `/<org>`, `/<org>/vote`, `/<org>/detail`, `/<org>/submit`, `/<org>/thanks`, dan `/<org>/logout` langsung ke file PHP di root sebelum pengecekan `-f` / `-d`.
-2. **Folder Stub (`bem/`, `himasif/`, `himatek/`, `himadf/`)**: Pada konfigurasi Apache lokal yang memakai `AllowOverride None` untuk subfolder (misalnya `http://localhost/pemira/bem/`), `.htaccess` diabaikan oleh Apache. Keberadaan stub `index.php` di tiap subfolder memastikan semua URL tetap berjalan mulus tanpa error `403 Forbidden` atau `404 Not Found`.
+2. **Folder Stub (`bem/`, `himasif/`, `himatek/`, `himadef/`)**: Pada konfigurasi Apache lokal yang memakai `AllowOverride None` untuk subfolder (misalnya `http://localhost/pemira/bem/`), `.htaccess` diabaikan oleh Apache. Keberadaan stub `index.php` di tiap subfolder memastikan semua URL tetap berjalan mulus tanpa error `403 Forbidden` atau `404 Not Found`.
 
 ---
 
@@ -120,6 +120,6 @@ Aplikasi melayani 5 jalur utama:
 
 Karena aplikasi dapat dipasang di root domain (`https://pemira.com/bem/`) maupun di subdirektori (`http://localhost/pemira/bem/`), fungsi `app_base_path()` dan `org_url()` di `include/organisasi.php` menghitung prefix URL dari `$_SERVER['SCRIPT_NAME']`:
 
-- Memangkas segmen `/admin`, `/bem`, `/himasif`, `/himatek`, atau `/himadf` beserta sub-path-nya.
+- Memangkas segmen `/admin`, `/bem`, `/himasif`, `/himatek`, atau `/himadef` beserta sub-path-nya.
 - Menghasilkan `''` (root domain) atau `'/pemira'` (subdirektori).
 - `aset()` dan `aset_url()` di `include/tampilan.php` memakai `app_base_path()` agar file CSS, JS, dan gambar selalu dimuat benar baik dari `/bem/`, `/bem/vote/`, maupun `/bem/detail/`.

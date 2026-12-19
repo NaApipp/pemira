@@ -31,7 +31,7 @@ erDiagram
         varchar misi "max 255"
         smallint suara "default 0"
         varchar periode "format YYYY/YYYY"
-        enum kandidat_for "bem | himatek | himadf | himasif"
+        enum kandidat_for "bem | himatek | himadef | himasif"
     }
 
     t_pemilih {
@@ -42,14 +42,14 @@ erDiagram
         datetime waktu_hima "waktu pilih HIMA"
         varchar pilihan_bem "AES-256-GCM base64 (NULL = belum)"
         varchar pilihan_hima "AES-256-GCM base64 (NULL = belum)"
-        enum hima_org "himasif | himatek | himadf | NULL"
+        enum hima_org "himasif | himatek | himadef | NULL"
     }
 
     t_reset {
         int id_reset PK "AUTO_INCREMENT"
         varchar nis "NIM pemilih"
         varchar periode "format YYYY/YYYY"
-        enum kandidat_for "bem | himatek | himadf | himasif"
+        enum kandidat_for "bem | himatek | himadef | himasif"
         datetime waktu_memilih "waktu coblos sebelum reset"
         datetime waktu_reset "waktu reset dilakukan"
         varchar alasan "max 255"
@@ -83,7 +83,7 @@ Menyimpan akun panitia yang memiliki akses ke `/admin`.
 Menyimpan daftar mahasiswa yang berhak memilih.
 - `id_user` (`varchar(15)`, PK): NIM mahasiswa.
 - `fullname` (`varchar(50)`): nama lengkap mahasiswa.
-- `fakultas` (`varchar(200)`): menentukan keanggotaan HIMA (`himasif`, `himatek`, `himadf`, atau nama fakultas/jurusan yang dipetakan oleh `petakan_fakultas_ke_hima()`).
+- `fakultas` (`varchar(200)`): menentukan keanggotaan HIMA (`himasif`, `himatek`, `himadef`, atau nama fakultas/jurusan yang dipetakan oleh `petakan_fakultas_ke_hima()`).
 - `jk` (`enum('L','P')`): jenis kelamin.
 - `pemilih` (`enum('Y','N')`, default `'Y'`): status aktif pemilih. Pemilih `'N'` ditolak saat login dan submit.
 
@@ -93,7 +93,7 @@ Menyimpan kandidat per periode dan per organisasi.
 - `nama_calon`, `foto`, `visi`, `misi`
 - `suara` (`smallint(4)`, default `0`): total suara teragregasi (di-increment secara atomik saat `submit.php` dan di-decrement saat `reset.php`).
 - `periode` (`varchar(9)`): contoh `2026/2027`.
-- `kandidat_for` (`enum('bem','himatek','himadf','himasif')`): pemilik surat suara.
+- `kandidat_for` (`enum('bem','himatek','himadef','himasif')`): pemilik surat suara.
 - Index tambahan: `KEY per_org (periode, kandidat_for)`.
 
 ### 2.4 `t_pemilih` (Status Kehadiran & Pilihan Terenkripsi)
@@ -101,7 +101,7 @@ Satu baris per `(nis, periode)` yang menampung status hak suara **BEM** dan **HI
 - `UNIQUE KEY satu_suara (nis, periode)`: menjamin tidak ada duplikasi baris untuk NIM yang sama pada satu periode.
 - `pilihan_bem` (`varchar(255)` ascii, `NULL`): `NULL` berarti belum memilih BEM; terisi ciphertext AES-256-GCM jika sudah memilih BEM.
 - `pilihan_hima` (`varchar(255)` ascii, `NULL`): `NULL` berarti belum memilih HIMA; terisi ciphertext AES-256-GCM jika sudah memilih HIMA.
-- `hima_org` (`enum('himasif','himatek','himadf')`, `NULL`): mencatat HIMA mana yang dipilih mahasiswa pada slot `pilihan_hima`.
+- `hima_org` (`enum('himasif','himatek','himadef')`, `NULL`): mencatat HIMA mana yang dipilih mahasiswa pada slot `pilihan_hima`.
 - `waktu_bem`, `waktu_hima`, `waktu` (`datetime`, `NULL`): timestamp pencoblosan per slot.
 
 > **Catatan Kerahasiaan:** Kolom `pilihan_bem` dan `pilihan_hima` dienkripsi menggunakan AES-256-GCM dengan kunci di `include/kunci-suara.php` dan tidak pernah didekripsi untuk ditampilkan di halaman admin. Dekripsi hanya dilakukan oleh `admin/user/reset.php` ketika panitia menarik suara pemilih.
