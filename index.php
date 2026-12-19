@@ -27,7 +27,7 @@ if (!org_valid($org)) {
 $orgInfo = org_info($org);
 $page    = $_GET['page'] ?? 'form';
 
-// Membuka halaman link organisasi (/bem, /himasif, /himadf, /himatek) selalu dimulai dari input NIM
+// Membuka halaman link organisasi (/bem, /himasif, /himadef, /himatek) selalu dimulai dari input NIM
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && $page !== 'thanks') {
    unset($_SESSION['pemilih'][$org]);
 }

@@ -6,7 +6,7 @@ defined('BASEPATH') or die("No access direct allowed");
  * - bem     (seluruh mahasiswa aktif di t_user)
  * - himasif (Himpunan Mahasiswa Sistem Informasi)
  * - himatek (Himpunan Mahasiswa Teknik)
- * - himadf  (Himpunan Mahasiswa Desain Furnitur)
+ * - himadef  (Himpunan Mahasiswa Desain Furnitur)
  */
 const DAFTAR_ORGANISASI = [
    'bem' => [
@@ -36,11 +36,11 @@ const DAFTAR_ORGANISASI = [
       'deskripsi' => 'Khusus mahasiswa Fakultas / Jurusan Teknik.',
       'warna'     => '#C2522D',
    ],
-   'himadf' => [
-      'kode'      => 'himadf',
-      'nama'      => 'HIMADF',
+   'himadef' => [
+      'kode'      => 'himadef',
+      'nama'      => 'himadef',
       'panjang'   => 'Himpunan Mahasiswa Desain Furnitur',
-      'jabatan'   => 'Ketua HIMADF',
+      'jabatan'   => 'Ketua himadef',
       'jenis'     => 'hima',
       'deskripsi' => 'Khusus mahasiswa jurusan Desain Furnitur.',
       'warna'     => '#5A1EB2',
@@ -52,7 +52,7 @@ function org_semua(): array {
 }
 
 function org_hima_list(): array {
-   return ['himasif', 'himatek', 'himadf'];
+   return ['himasif', 'himatek', 'himadef'];
 }
 
 function org_valid(string $kode): bool {
@@ -70,7 +70,7 @@ function periode_aktif(): string {
 }
 
 /**
- * Memetakan isi kolom `t_user.fakultas` ke kode HIMA ('himasif', 'himatek', 'himadf').
+ * Memetakan isi kolom `t_user.fakultas` ke kode HIMA ('himasif', 'himatek', 'himadef').
  * Mendukung kode langsung ('himatek') maupun nama fakultas/prodi ('Fakultas Teknik', 'Teknik', dll.).
  */
 function petakan_fakultas_ke_hima(?string $fakultas): ?string {
@@ -87,8 +87,8 @@ function petakan_fakultas_ke_hima(?string $fakultas): ?string {
    if (strpos($norm, 'himasif') !== false || strpos($norm, 'sistem informasi') !== false || $norm === 'sif' || $norm === 'si') {
       return 'himasif';
    }
-   if (strpos($norm, 'himadf') !== false || strpos($norm, 'desain') !== false || strpos($norm, 'furnitur') !== false || $norm === 'df') {
-      return 'himadf';
+   if (strpos($norm, 'himadef') !== false || strpos($norm, 'desain') !== false || strpos($norm, 'furnitur') !== false || $norm === 'df') {
+      return 'himadef';
    }
    return null;
 }
@@ -128,7 +128,7 @@ function app_base_path(): string {
       return '';
    }
    // Jika dipanggil dari /admin/... atau dari stub /bem/..., /himasif/..., pangkas segmennya
-   if (preg_match('#^(.*?)/(?:admin|bem|himasif|himatek|himadf)(?:/.*)?$#', $dir, $m)) {
+   if (preg_match('#^(.*?)/(?:admin|bem|himasif|himatek|himadef)(?:/.*)?$#', $dir, $m)) {
       return $m[1];
    }
    return $dir;

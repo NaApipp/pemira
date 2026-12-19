@@ -37,8 +37,8 @@ if ($hima === 'himatek') {
    $where[] = "(LOWER(u.fakultas) LIKE '%himatek%' OR LOWER(u.fakultas) LIKE '%teknik%')";
 } elseif ($hima === 'himasif') {
    $where[] = "(LOWER(u.fakultas) LIKE '%himasif%' OR LOWER(u.fakultas) LIKE '%sistem informasi%' OR LOWER(u.fakultas) IN ('sif', 'si'))";
-} elseif ($hima === 'himadf') {
-   $where[] = "(LOWER(u.fakultas) LIKE '%himadf%' OR LOWER(u.fakultas) LIKE '%desain%' OR LOWER(u.fakultas) LIKE '%furnitur%' OR LOWER(u.fakultas) = 'df')";
+} elseif ($hima === 'himadef') {
+   $where[] = "(LOWER(u.fakultas) LIKE '%himadef%' OR LOWER(u.fakultas) LIKE '%desain%' OR LOWER(u.fakultas) LIKE '%furnitur%' OR LOWER(u.fakultas) = 'df')";
 }
 
 $whereSql = count($where) > 0 ? ' WHERE ' . implode(' AND ', $where) : '';
@@ -122,7 +122,7 @@ $queryBase = '?page=user'
 </div>
 
 <?php if ($belumMap > 0): ?>
-   <div class="alert alert-warning" role="status"><?php echo $belumMap; ?> pemilih aktif memiliki isi kolom fakultas yang belum cocok dengan HIMASIF, HIMATEK, atau HIMADF (hanya bisa memilih BEM sampai fakultasnya disesuaikan).</div>
+   <div class="alert alert-warning" role="status"><?php echo $belumMap; ?> pemilih aktif memiliki isi kolom fakultas yang belum cocok dengan HIMASIF, HIMATEK, atau himadef (hanya bisa memilih BEM sampai fakultasnya disesuaikan).</div>
 <?php endif; ?>
 
 <form method="get" action="" class="row" style="margin-bottom: 18px;">

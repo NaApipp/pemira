@@ -18,7 +18,7 @@ if ($org !== '' && org_valid($org)) {
    $get = $con->prepare("SELECT id_kandidat, nama_calon, foto, visi, misi, suara, periode, kandidat_for FROM t_kandidat WHERE periode = ? AND kandidat_for = ? ORDER BY id_kandidat ASC");
    $get->bind_param('ss', $periode, $org);
 } else {
-   $get = $con->prepare("SELECT id_kandidat, nama_calon, foto, visi, misi, suara, periode, kandidat_for FROM t_kandidat WHERE periode = ? ORDER BY FIELD(kandidat_for, 'bem', 'himasif', 'himatek', 'himadf'), id_kandidat ASC");
+   $get = $con->prepare("SELECT id_kandidat, nama_calon, foto, visi, misi, suara, periode, kandidat_for FROM t_kandidat WHERE periode = ? ORDER BY FIELD(kandidat_for, 'bem', 'himasif', 'himatek', 'himadef'), id_kandidat ASC");
    $get->bind_param('s', $periode);
 }
 

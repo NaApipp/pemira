@@ -13,7 +13,7 @@ function ambil_partisipasi(mysqli $con, string $periode): array {
       'bem'     => 0,
       'himasif' => 0,
       'himatek' => 0,
-      'himadf'  => 0,
+      'himadef'  => 0,
    ];
 
    try {

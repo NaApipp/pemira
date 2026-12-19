@@ -31,7 +31,7 @@ function pastikan_skema_multi_org(mysqli $con): void {
    $kolKandidat = $ambilKolom($con, 't_kandidat');
    if ($kolKandidat && !isset($kolKandidat['kandidat_for'])) {
       try {
-         @$con->query("ALTER TABLE t_kandidat ADD kandidat_for ENUM('bem','himatek','himadf','himasif') NOT NULL DEFAULT 'bem'");
+         @$con->query("ALTER TABLE t_kandidat ADD kandidat_for ENUM('bem','himatek','himadef','himasif') NOT NULL DEFAULT 'bem'");
       } catch (Throwable $e) {}
       try {
          $idx = @$con->query("SHOW INDEX FROM t_kandidat WHERE Key_name = 'per_org'");
@@ -86,7 +86,7 @@ function pastikan_skema_multi_org(mysqli $con): void {
 
       if (!isset($kolPemilih['hima_org'])) {
          try {
-            @$con->query("ALTER TABLE t_pemilih ADD hima_org ENUM('himasif','himatek','himadf') NULL AFTER pilihan_hima");
+            @$con->query("ALTER TABLE t_pemilih ADD hima_org ENUM('himasif','himatek','himadef') NULL AFTER pilihan_hima");
          } catch (Throwable $e) {}
       }
    }
@@ -94,7 +94,7 @@ function pastikan_skema_multi_org(mysqli $con): void {
    $kolReset = $ambilKolom($con, 't_reset');
    if ($kolReset && !isset($kolReset['kandidat_for'])) {
       try {
-         @$con->query("ALTER TABLE t_reset ADD kandidat_for ENUM('bem','himatek','himadf','himasif') NOT NULL DEFAULT 'bem' AFTER periode");
+         @$con->query("ALTER TABLE t_reset ADD kandidat_for ENUM('bem','himatek','himadef','himasif') NOT NULL DEFAULT 'bem' AFTER periode");
       } catch (Throwable $e) {}
    }
 }

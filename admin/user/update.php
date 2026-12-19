@@ -19,7 +19,7 @@ if ($nis === '' || $nama === '' || $fakultas === '' || !in_array($jk, ['L', 'P']
 } elseif (mb_strlen($nama) > 50 || !preg_match("/^[\p{L}\s.',-]+$/u", $nama)) {
    $salah = 'Nama hanya boleh berisi huruf, spasi, titik, koma, tanda hubung, dan petik tunggal, paling panjang 50 karakter.';
 } elseif (petakan_fakultas_ke_hima($fakultas) === null) {
-   $salah = 'Fakultas / HIMA tidak dapat dipetakan ke HIMASIF, HIMATEK, atau HIMADF.';
+   $salah = 'Fakultas / HIMA tidak dapat dipetakan ke HIMASIF, HIMATEK, atau himadef.';
 }
 
 if ($salah !== null) {

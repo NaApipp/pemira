@@ -1,4 +1,4 @@
 <?php
-$_GET['org'] = 'himadf';
+$_GET['org'] = 'himadef';
 chdir(dirname(__DIR__, 2));
 require dirname(__DIR__, 2) . '/submit.php';

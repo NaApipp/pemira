@@ -24,7 +24,7 @@ if ($selectedOrg !== '' && !org_valid($selectedOrg)) {
 <div class="page-header-bar">
    <div>
       <h3>Daftar Kandidat</h3>
-      <span style="color: var(--adm-text-muted); font-size: 13px;">Kelola kandidat BEM, HIMASIF, HIMATEK, dan HIMADF</span>
+      <span style="color: var(--adm-text-muted); font-size: 13px;">Kelola kandidat BEM, HIMASIF, HIMATEK, dan himadef</span>
    </div>
    <a class="btn btn-primary" href="?page=kandidat&action=tambah<?php echo $selectedOrg !== '' ? '&org=' . urlencode($selectedOrg) : ''; ?>">
       <i class="fa fa-plus"></i> Tambah Kandidat

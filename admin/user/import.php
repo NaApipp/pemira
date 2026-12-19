@@ -45,7 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
          continue;
       }
       if (petakan_fakultas_ke_hima($fakultas) === null) {
-         $salah[] = 'Baris ' . ($i + 1) . ": Fakultas '$fakultas' untuk NIM $nis tidak dikenali (gunakan himasif, himatek, himadf, atau nama fakultas seperti Teknik).";
+         $salah[] = 'Baris ' . ($i + 1) . ": Fakultas '$fakultas' untuk NIM $nis tidak dikenali (gunakan himasif, himatek, himadef, atau nama fakultas seperti Teknik).";
          continue;
       }
 
@@ -105,8 +105,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
    <?php echo input_csrf(); ?>
    <div class="form-group">
       <label for="data-dpt">Tempel kolom dari Excel atau CSV</label>
-      <textarea id="data-dpt" name="data" rows="12" class="form-control" style="font-variant-numeric: tabular-nums;" placeholder="21010045,Budi Santoso,himatek,L&#10;21010046,Siti Aminah,himasif,P&#10;21010047,Andi Wijaya,himadf,L" required><?php echo htmlspecialchars($data); ?></textarea>
-      <p class="help-block">Pemisah bisa koma (<code>,</code>), titik koma (<code>;</code>), atau tab dari Excel. Kolom ke-4 (<code>L</code>/<code>P</code>) opsional (default <code>L</code>). Fakultas boleh ditulis <code>himasif</code>, <code>himatek</code>, <code>himadf</code>, atau nama fakultas seperti <code>Teknik</code>.</p>
+      <textarea id="data-dpt" name="data" rows="12" class="form-control" style="font-variant-numeric: tabular-nums;" placeholder="21010045,Budi Santoso,himatek,L&#10;21010046,Siti Aminah,himasif,P&#10;21010047,Andi Wijaya,himadef,L" required><?php echo htmlspecialchars($data); ?></textarea>
+      <p class="help-block">Pemisah bisa koma (<code>,</code>), titik koma (<code>;</code>), atau tab dari Excel. Kolom ke-4 (<code>L</code>/<code>P</code>) opsional (default <code>L</code>). Fakultas boleh ditulis <code>himasif</code>, <code>himatek</code>, <code>himadef</code>, atau nama fakultas seperti <code>Teknik</code>.</p>
    </div>
    <button type="submit" class="btn btn-primary">Import DPT</button>
 </form>

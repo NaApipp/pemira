@@ -1,6 +1,6 @@
 <?php
 /**
- * Migrasi database untuk mendukung 4 organisasi sekaligus (BEM, HIMASIF, HIMATEK, HIMADF).
+ * Migrasi database untuk mendukung 4 organisasi sekaligus (BEM, HIMASIF, HIMATEK, himadef).
  * Jalankan sekali dari terminal: php database/pasang-multi-org.php
  * Aman dijalankan berulang (idempoten). Tidak menghapus data.
  */
@@ -16,7 +16,7 @@ mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 // 1. t_kandidat: pastikan kolom kandidat_for & index per_org ada
 $kolKandidat = array_column($con->query("SHOW COLUMNS FROM t_kandidat")->fetch_all(MYSQLI_ASSOC), 'Field');
 if (!in_array('kandidat_for', $kolKandidat, true)) {
-   $con->query("ALTER TABLE t_kandidat ADD kandidat_for ENUM('bem','himatek','himadf','himasif') NOT NULL DEFAULT 'bem'");
+   $con->query("ALTER TABLE t_kandidat ADD kandidat_for ENUM('bem','himatek','himadef','himasif') NOT NULL DEFAULT 'bem'");
 }
 if ($con->query("SHOW INDEX FROM t_kandidat WHERE Key_name = 'per_org'")->num_rows === 0) {
    $con->query("ALTER TABLE t_kandidat ADD KEY per_org (periode, kandidat_for)");
@@ -60,7 +60,7 @@ if (!isset($kolPemilih['waktu_hima'])) {
    $con->query("ALTER TABLE t_pemilih ADD waktu_hima DATETIME NULL AFTER waktu_bem");
 }
 if (!isset($kolPemilih['hima_org'])) {
-   $con->query("ALTER TABLE t_pemilih ADD hima_org ENUM('himasif','himatek','himadf') NULL AFTER pilihan_hima");
+   $con->query("ALTER TABLE t_pemilih ADD hima_org ENUM('himasif','himatek','himadef') NULL AFTER pilihan_hima");
 }
 if ($con->query("SHOW INDEX FROM t_pemilih WHERE Key_name = 'satu_suara'")->num_rows === 0) {
    $con->query("ALTER TABLE t_pemilih ADD UNIQUE KEY satu_suara (nis, periode)");
@@ -69,7 +69,7 @@ if ($con->query("SHOW INDEX FROM t_pemilih WHERE Key_name = 'satu_suara'")->num_
 // 4. t_reset: tambahkan kolom kandidat_for
 $kolReset = array_column($con->query("SHOW COLUMNS FROM t_reset")->fetch_all(MYSQLI_ASSOC), 'Field');
 if (!in_array('kandidat_for', $kolReset, true)) {
-   $con->query("ALTER TABLE t_reset ADD kandidat_for ENUM('bem','himatek','himadf','himasif') NOT NULL DEFAULT 'bem' AFTER periode");
+   $con->query("ALTER TABLE t_reset ADD kandidat_for ENUM('bem','himatek','himadef','himasif') NOT NULL DEFAULT 'bem' AFTER periode");
 }
 
-echo "Selesai. Database siap untuk 4 organisasi (BEM, HIMASIF, HIMATEK, HIMADF).\n";
+echo "Selesai. Database siap untuk 4 organisasi (BEM, HIMASIF, HIMATEK, himadef).\n";
