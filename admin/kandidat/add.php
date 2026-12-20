@@ -53,14 +53,14 @@ if (!org_valid($defaultOrg)) {
          <div class="form-group">
             <label class="col-sm-3 control-label">Visi</label>
             <div class="col-md-8">
-               <textarea name="visi" rows="3" class="form-control" placeholder="Tuliskan visi kandidat..." maxlength="255" required><?php echo htmlspecialchars($isian['visi'] ?? ''); ?></textarea>
+               <textarea name="visi" rows="3" class="form-control" placeholder="Tuliskan visi kandidat..."  required><?php echo htmlspecialchars($isian['visi'] ?? ''); ?></textarea>
             </div>
          </div>
 
          <div class="form-group">
             <label class="col-sm-3 control-label">Misi</label>
             <div class="col-md-8">
-               <textarea name="misi" rows="4" class="form-control" placeholder="Tuliskan misi kandidat (pisahkan tiap poin dengan baris baru)..." maxlength="255" required><?php echo htmlspecialchars($isian['misi'] ?? ''); ?></textarea>
+               <textarea name="misi" rows="4" class="form-control" placeholder="Tuliskan misi kandidat (pisahkan tiap poin dengan baris baru)..."  required><?php echo htmlspecialchars($isian['misi'] ?? ''); ?></textarea>
             </div>
          </div>
 

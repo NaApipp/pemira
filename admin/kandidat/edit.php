@@ -73,14 +73,14 @@ if ($foto === '' || !is_file(dirname(__DIR__, 2) . '/assets/img/kandidat/' . $fo
          <div class="form-group">
             <label class="col-sm-3 control-label">Visi</label>
             <div class="col-md-8">
-               <textarea name="visi" class="form-control" rows="3" maxlength="255" required><?php echo htmlspecialchars($visi); ?></textarea>
+               <textarea name="visi" class="form-control" rows="3" required><?php echo htmlspecialchars($visi); ?></textarea>
             </div>
          </div>
 
          <div class="form-group">
             <label class="col-sm-3 control-label">Misi</label>
             <div class="col-md-8">
-               <textarea name="misi" class="form-control" rows="4" maxlength="255" required><?php echo htmlspecialchars($misi); ?></textarea>
+               <textarea name="misi" class="form-control" rows="4" required><?php echo htmlspecialchars($misi); ?></textarea>
             </div>
          </div>
 
