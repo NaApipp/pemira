@@ -56,14 +56,16 @@ function hapus_foto(?string $nama): void {
 
 function baca_isian_kandidat(): array {
    $isi = [];
-   foreach (['nama' => 50, 'visi' => 255, 'misi' => 255] as $k => $maks) {
+   foreach (['nama' => 50, 'visi' => null, 'misi' => null] as $k => $maks) {
       $isi[$k] = trim(str_replace("\r\n", "\n", (string)($_POST[$k] ?? '')));
       if ($isi[$k] === '') {
          throw new RuntimeException('Nama, visi, dan misi wajib diisi.');
       }
-      $panjang = function_exists('mb_strlen') ? mb_strlen($isi[$k]) : strlen($isi[$k]);
-      if ($panjang > $maks) {
-         throw new RuntimeException(ucfirst($k) . " paling panjang $maks karakter.");
+      if ($maks !== null) {
+         $panjang = function_exists('mb_strlen') ? mb_strlen($isi[$k]) : strlen($isi[$k]);
+         if ($panjang > $maks) {
+            throw new RuntimeException(ucfirst($k) . " paling panjang $maks karakter.");
+         }
       }
    }
    return $isi;
