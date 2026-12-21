@@ -50,8 +50,8 @@ CREATE TABLE `t_kandidat` (
   `id_kandidat` smallint(4) NOT NULL,
   `nama_calon` varchar(50) NOT NULL,
   `foto` varchar(255) NOT NULL,
-  `visi` varchar(255) NOT NULL,
-  `misi` varchar(255) NOT NULL,
+  `visi` varchar(5000) NOT NULL,
+  `misi` varchar(5000) NOT NULL,
   `suara` smallint(4) NOT NULL DEFAULT 0,
   `periode` varchar(9) NOT NULL,
   `kandidat_for` enum('bem','himatek','himadef','himasif') NOT NULL
