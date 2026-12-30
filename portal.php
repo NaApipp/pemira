@@ -75,7 +75,7 @@ try {
             </p>
             <?php tampil_maskot(false, [
                'Setiap mahasiswa memilih di 2 bilik: BEM dan HIMA jurusannya.',
-               'Mahasiswa Teknik memilih di BEM dan HIMATEK.',
+               'Mahasiswa Teknik memilih di BEM dan HIMATEKSIF.',
                'Mahasiswa Sistem Informasi memilih di BEM dan HIMASIF.',
                'Mahasiswa Desain Furnitur memilih di BEM dan HIMADEF.',
             ]); ?>
