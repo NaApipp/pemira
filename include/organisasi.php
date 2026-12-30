@@ -63,10 +63,9 @@ function org_info(string $kode): ?array {
    return DAFTAR_ORGANISASI[$kode] ?? null;
 }
 
-/** Periode akademik berjalan, misalnya 2026/2027. */
+/** Periode akademik berjalan, misalnya 2027/2028. */
 function periode_aktif(): string {
-   $thn = (int)date('Y');
-   return $thn . '/' . ($thn + 1);
+   return '2027/2028';
 }
 
 /**

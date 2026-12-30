@@ -92,7 +92,7 @@ Menyimpan kandidat per periode dan per organisasi.
 - `id_kandidat` (`smallint(4)`, PK, `AUTO_INCREMENT`)
 - `nama_calon`, `foto`, `visi`, `misi`
 - `suara` (`smallint(4)`, default `0`): total suara teragregasi (di-increment secara atomik saat `submit.php` dan di-decrement saat `reset.php`).
-- `periode` (`varchar(9)`): contoh `2026/2027`.
+- `periode` (`varchar(9)`): contoh `2027/2028`.
 - `kandidat_for` (`enum('bem','himatek','himadef','himasif')`): pemilik surat suara.
 - Index tambahan: `KEY per_org (periode, kandidat_for)`.
 
