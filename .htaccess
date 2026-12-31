@@ -7,7 +7,7 @@ Options -Indexes
 <IfModule mod_rewrite.c>
    RewriteEngine On
 
-   # Routing area organisasi: /bem, /himasif, /himatek, /himadef
+   # Routing area organisasi: /bem, /himasif, /himatek, /himateksif, /himadef
    # Ditempatkan sebelum pengecekan -f/-d agar tetap jalan meski folder kosong sempat ada
    RewriteRule ^(bem|himasif|himatek|himadef)/?$ index.php?org=$1 [L,QSA]
    RewriteRule ^(bem|himasif|himatek|himadef)/vote/?$ vote.php?org=$1 [L,QSA]
@@ -15,6 +15,13 @@ Options -Indexes
    RewriteRule ^(bem|himasif|himatek|himadef)/detail/?$ detail.php?org=$1 [L,QSA]
    RewriteRule ^(bem|himasif|himatek|himadef)/logout/?$ logout.php?org=$1 [L,QSA]
    RewriteRule ^(bem|himasif|himatek|himadef)/thanks/?$ index.php?org=$1&page=thanks [L,QSA]
+
+   RewriteRule ^himateksif/?$ index.php?org=himatek [L,QSA]
+   RewriteRule ^himateksif/vote/?$ vote.php?org=himatek [L,QSA]
+   RewriteRule ^himateksif/submit/?$ submit.php?org=himatek [L,QSA]
+   RewriteRule ^himateksif/detail/?$ detail.php?org=himatek [L,QSA]
+   RewriteRule ^himateksif/logout/?$ logout.php?org=himatek [L,QSA]
+   RewriteRule ^himateksif/thanks/?$ index.php?org=himatek&page=thanks [L,QSA]
 
    # Jangan rewrite file atau folder yang memang ada (/admin, /assets, dll.)
    RewriteCond %{REQUEST_FILENAME} -f [OR]

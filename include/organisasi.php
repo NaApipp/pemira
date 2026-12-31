@@ -28,7 +28,8 @@ const DAFTAR_ORGANISASI = [
       'warna'     => '#1B8A7A',
    ],
    'himatek' => [
-      'kode'      => 'himateksif',
+      'kode'      => 'himatek',
+      'slug'      => 'himateksif',
       'nama'      => 'HIMATEKSIF',
       'panjang'   => 'Himpunan Mahasiswa Teknik Produksi Furnitur',
       'jabatan'   => 'Ketua HIMATEKSIF',
@@ -128,15 +129,19 @@ function app_base_path(): string {
       return '';
    }
    // Jika dipanggil dari /admin/... atau dari stub /bem/..., /himasif/..., pangkas segmennya
-   if (preg_match('#^(.*?)/(?:admin|bem|himasif|himatek|himadef)(?:/.*)?$#', $dir, $m)) {
+   if (preg_match('#^(.*?)/(?:admin|bem|himasif|himatek|himateksif|himadef)(?:/.*)?$#', $dir, $m)) {
       return $m[1];
    }
    return $dir;
 }
 
+function org_slug(string $org): string {
+   return DAFTAR_ORGANISASI[$org]['slug'] ?? $org;
+}
+
 function org_url(string $org, string $sub = ''): string {
    $base = app_base_path();
-   $path = $base . '/' . $org . '/';
+   $path = $base . '/' . org_slug($org) . '/';
    if ($sub !== '') {
       $parts = explode('?', ltrim($sub, '/'), 2);
       $seg   = rtrim($parts[0], '/');

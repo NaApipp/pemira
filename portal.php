@@ -93,7 +93,7 @@ try {
             $pct = $st['pemilih'] > 0 ? min(100, round(($st['suara'] / $st['pemilih']) * 100)) : 0;
          ?>
          <article class="portal-kartu">
-            <span class="portal-kartu__tag">/<?php echo e($kode); ?></span>
+            <span class="portal-kartu__tag">/<?php echo e(org_slug($kode)); ?></span>
             <h3><?php echo e($info['nama']); ?></h3>
             <p><strong><?php echo e($info['panjang']); ?></strong><br><?php echo e($info['deskripsi']); ?></p>
             <div class="portal-kartu__meta">
